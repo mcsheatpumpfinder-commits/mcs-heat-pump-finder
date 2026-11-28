@@ -1,3 +1,5 @@
+export const siteUrl = "https://mcsheatpumpfinder.co.uk";
+
 export const siteName = "UK Heat Pump Directory";
 
 export const siteDescription =
