@@ -1,0 +1,430 @@
+import fs from "node:fs";
+import path from "node:path";
+import { cache } from "react";
+import { parseCsv } from "./csv";
+import {
+  compareInstallers,
+  isMissing,
+  isYes,
+  placeAliases,
+  slugify,
+  textMentionsPlace,
+  toTelHref,
+  websiteHref,
+} from "./format";
+import type { Area, Directory, Installer, RegionGroup } from "./types";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+
+const PLACE_PATTERN =
+  /\b((?:St\s+)?[A-Z][a-z'’]{2,}(?:-in-[A-Z][a-z'’]+|(?:[ -](?:upon|on|under|le|of|the|by|St|[A-Z][a-z'’]{2,}))){0,4})\b/g;
+
+const BLOCKED_WORDS = new Set([
+  "heat",
+  "pump",
+  "pumps",
+  "heating",
+  "energy",
+  "grant",
+  "grants",
+  "scheme",
+  "upgrade",
+  "boiler",
+  "boilers",
+  "solar",
+  "battery",
+  "batteries",
+  "mcs",
+  "bus",
+  "ltd",
+  "limited",
+  "group",
+  "services",
+  "service",
+  "plumbing",
+  "electrical",
+  "renewables",
+  "renewable",
+  "insulation",
+  "installation",
+  "installations",
+  "survey",
+  "surveys",
+  "design",
+  "designs",
+  "system",
+  "systems",
+  "gas",
+  "oil",
+  "lpg",
+  "hvac",
+  "geek",
+  "ofgem",
+  "niceic",
+  "certified",
+  "installer",
+  "installers",
+  "solutions",
+  "trading",
+  "approved",
+  "safe",
+  "stiebel",
+  "eltron",
+  "family",
+]);
+
+const BLOCKED_EXACT = new Set([
+  "local",
+  "specialist",
+  "coast",
+  "spring",
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+  "north",
+  "south",
+  "east",
+  "west",
+  "greater",
+  "england",
+  "britain",
+  "uk",
+  "home",
+  "homes",
+  "wales",
+  "scotland",
+  "family",
+  "tyne",
+  "wear",
+  "galloway",
+  "airport",
+]);
+
+function headerKey(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_|_$/g, "");
+}
+
+function cell(row: Record<string, string>, keys: string[]): string {
+  for (const key of keys) {
+    const value = row[key];
+    if (value !== undefined && value.trim()) return value.trim();
+  }
+  return "";
+}
+
+function readCsvRows(): { row: Record<string, string>; sourceFile: string }[] {
+  if (!fs.existsSync(DATA_DIR)) return [];
+  const files = fs
+    .readdirSync(DATA_DIR)
+    .filter((file) => file.toLowerCase().endsWith(".csv"))
+    .sort((a, b) => a.localeCompare(b, "en-GB"));
+
+  const rows: { row: Record<string, string>; sourceFile: string }[] = [];
+  for (const file of files) {
+    const text = fs.readFileSync(path.join(DATA_DIR, file), "utf8");
+    for (const record of parseCsv(text)) {
+      const row: Record<string, string> = {};
+      for (const [key, value] of Object.entries(record)) {
+        row[headerKey(key)] = value;
+      }
+      rows.push({ row, sourceFile: file });
+    }
+  }
+  return rows;
+}
+
+function splitTown(raw: string): { display: string; names: string[] } {
+  if (isMissing(raw)) return { display: "", names: [] };
+  const parenthetical = raw.match(/^([^()]+?)\s*\(([^()]+)\)$/);
+  if (parenthetical) {
+    const city = parenthetical[1].trim();
+    const locality = parenthetical[2].trim();
+    return { display: `${locality}, ${city}`, names: [locality, city] };
+  }
+  if (raw.includes(",")) {
+    const names = raw
+      .split(",")
+      .map((part) => part.trim())
+      .filter((part) => part && !isMissing(part));
+    return { display: names.join(", "), names };
+  }
+  return { display: raw.trim(), names: [raw.trim()] };
+}
+
+function inferCoverageKind(name: string): "town" | "region" {
+  const lower = name.toLowerCase();
+  const townish =
+    /\bshields\b/.test(lower) || /(?:upon|-on-|-by-the-|-le-|-in-)/.test(lower);
+  if (townish) return "town";
+  if (/^(north|south|east|west|greater|mid)\b/.test(lower)) return "region";
+  if (lower === "county durham" || lower.startsWith("county ")) return "region";
+  if (lower === "dumfries and galloway" || lower === "tyne and wear") return "region";
+  if (
+    /\b(yorkshire|lancashire|cheshire|cumbria|northumberland|merseyside|wales|riding|teesside|pennines|midlands)\b/.test(
+      lower,
+    ) ||
+    /shire$/.test(lower)
+  ) {
+    return "region";
+  }
+  return "town";
+}
+
+function acceptablePlace(place: string, installer: Installer): boolean {
+  if (place.length < 4 || place.length > 42) return false;
+  const words = place.split(/\s+/).filter(Boolean);
+  if (words.length > 5) return false;
+  if (BLOCKED_EXACT.has(place.toLowerCase())) return false;
+  if (/of england$/i.test(place)) return false;
+  if (words.some((word) => BLOCKED_WORDS.has(word.toLowerCase().replace(/[^a-z'’]/g, "")))) {
+    return false;
+  }
+  if (/\b(mill|farm|estate|park|road|court|industrial|lane|drive|close|esplanade|house|way|airport)\b/i.test(place)) {
+    return false;
+  }
+  if (/\bstreet\b/i.test(place) && !/-le-street$/i.test(place)) return false;
+
+  const companyWords = new Set(
+    installer.name
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean),
+  );
+  const placeWords = place.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const isTownName = installer.townNames.some((name) => slugify(name) === slugify(place));
+  if (!isTownName && placeWords.length === 1 && companyWords.has(placeWords[0])) return false;
+  if (!isTownName && installer.name.toLowerCase().includes(place.toLowerCase())) return false;
+  return true;
+}
+
+const COMPOUND_PLACES = ["Dumfries and Galloway", "Tyne and Wear", "North East"];
+
+function extractCoveragePlaces(summary: string, installer: Installer): string[] {
+  const places: string[] = [];
+  for (const compound of COMPOUND_PLACES) {
+    if (summary.toLowerCase().includes(compound.toLowerCase())) places.push(compound);
+  }
+  const sentences = summary.match(/[^.!?]+[.!?]?/g) ?? [summary];
+  for (const sentence of sentences) {
+    if (
+      !/\b(based|located|cover|covers|covering|serving|serves|across|including|works|operates|branches|pages for|installs|named|names)\b/i.test(
+        sentence,
+      )
+    ) {
+      continue;
+    }
+    for (const match of sentence.matchAll(PLACE_PATTERN)) {
+      let place = match[1].replace(/\s+/g, " ").trim();
+      if (/^north east england$/i.test(place)) place = "North East";
+      if (!acceptablePlace(place, installer)) continue;
+      places.push(place);
+    }
+  }
+  return places;
+}
+
+function installerServes(installer: Installer, area: Area): boolean {
+  if (area.kind === "region") {
+    if (installer.regions.some((region) => slugify(region) === area.slug)) return true;
+    return textMentionsPlace(installer.summary, area.name);
+  }
+  if (installer.townNames.some((name) => slugify(name) === area.slug)) return true;
+  return textMentionsPlace(installer.summary, area.name);
+}
+
+function buildInstallers(): Installer[] {
+  const slugCounts = new Map<string, number>();
+  const seen = new Set<string>();
+  const installers: Installer[] = [];
+
+  for (const { row, sourceFile } of readCsvRows()) {
+    const name = cell(row, ["business_name", "company_name", "company", "name"]);
+    if (!name || isMissing(name)) continue;
+
+    const townInfo = splitTown(cell(row, ["town_city", "town", "city"]));
+    const regionRaw = cell(row, ["county_region", "county", "region"]);
+    const postcodeRaw = cell(row, ["postcode", "post_code"]);
+    const phoneRaw = cell(row, ["phone", "telephone", "tel"]);
+    const emailRaw = cell(row, ["email", "e_mail"]);
+    const regions = isMissing(regionRaw)
+      ? []
+      : regionRaw
+          .split(",")
+          .map((part) => part.trim())
+          .filter((part) => part && !isMissing(part));
+    const postcode = isMissing(postcodeRaw) ? "" : postcodeRaw.toUpperCase();
+    const phone = isMissing(phoneRaw) ? "" : phoneRaw;
+    const email = !isMissing(emailRaw) && emailRaw.includes("@") ? emailRaw : "";
+    const identity = `${name.toLowerCase()}|${postcode}|${phone}`;
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+
+    const base = slugify(name) || "installer";
+    const count = slugCounts.get(base) ?? 0;
+    slugCounts.set(base, count + 1);
+
+    installers.push({
+      slug: count === 0 ? base : `${base}-${count + 1}`,
+      name,
+      town: townInfo.display,
+      townNames: townInfo.names,
+      regions,
+      regionLabel: regions.join(", "),
+      postcode,
+      phone,
+      phoneHref: phone ? toTelHref(phone) : "",
+      website: websiteHref(cell(row, ["website", "url", "web"])),
+      email,
+      mcsCertified: isYes(cell(row, ["mcs_certified", "mcs"])),
+      offersBusGrant: isYes(cell(row, ["offers_bus_grant", "bus_grant", "offers_bus", "bus"])),
+      featured: isYes(cell(row, ["featured", "is_featured"])),
+      summary: cell(row, ["summary", "description", "about"]),
+      sourceFile,
+      serviceAreas: [],
+    });
+  }
+
+  return installers;
+}
+
+function rememberArea(
+  areas: Map<string, { name: string; kind: "town" | "region" }>,
+  aliases: Set<string>,
+  name: string,
+  kind: "town" | "region",
+) {
+  const cleaned = name.trim();
+  const slug = slugify(cleaned);
+  if (!cleaned || !slug || isMissing(cleaned)) return;
+  const existing = areas.get(slug);
+  if (!existing) {
+    areas.set(slug, { name: cleaned, kind });
+  } else if (existing.kind === "region" && kind === "town") {
+    areas.set(slug, { name: cleaned, kind: "town" });
+  }
+  for (const alias of placeAliases(areas.get(slug)?.name ?? cleaned)) {
+    aliases.add(slugify(alias));
+  }
+}
+
+export const getDirectory = cache((): Directory => {
+  const installers = buildInstallers();
+  const areaNames = new Map<string, { name: string; kind: "town" | "region" }>();
+  const aliases = new Set<string>();
+
+  for (const installer of installers) {
+    for (const townName of installer.townNames) rememberArea(areaNames, aliases, townName, "town");
+    for (const region of installer.regions) rememberArea(areaNames, aliases, region, "region");
+  }
+
+  for (const installer of installers) {
+    for (const place of extractCoveragePlaces(installer.summary, installer)) {
+      const slug = slugify(place);
+      if (!slug || areaNames.has(slug) || aliases.has(slug)) continue;
+      rememberArea(areaNames, aliases, place, inferCoverageKind(place));
+    }
+  }
+
+  const areas: Area[] = [];
+  for (const [slug, info] of areaNames) {
+    const area: Area = { name: info.name, slug, kind: info.kind, count: 0 };
+    area.count = installers.filter((installer) => installerServes(installer, area)).length;
+    if (area.count > 0) areas.push(area);
+  }
+  areas.sort((a, b) => a.name.localeCompare(b.name, "en-GB"));
+
+  const areaBySlug = new Map(areas.map((area) => [area.slug, area]));
+  for (const installer of installers) {
+    installer.serviceAreas = areas
+      .filter((area) => installerServes(installer, area))
+      .filter((area) => !installer.townNames.some((name) => slugify(name) === area.slug))
+      .slice(0, 8)
+      .map((area) => ({ name: area.name, slug: area.slug }));
+  }
+
+  const structuredRegionSlugs = new Set(installers.flatMap((installer) => installer.regions.map(slugify)));
+  const baseTownSlugs = new Set(
+    installers.flatMap((installer) => installer.townNames.map((name) => slugify(name))).filter(Boolean),
+  );
+  const groups: RegionGroup[] = areas
+    .filter((area) => area.kind === "region" && structuredRegionSlugs.has(area.slug))
+    .map((region) => {
+      const towns = new Map<string, Area>();
+      for (const installer of installers) {
+        if (!installer.regions.some((item) => slugify(item) === region.slug)) continue;
+        for (const townName of installer.townNames) {
+          const town = areaBySlug.get(slugify(townName));
+          if (town?.kind === "town") towns.set(town.slug, town);
+        }
+      }
+      return {
+        region,
+        towns: [...towns.values()].sort((a, b) => a.name.localeCompare(b.name, "en-GB")),
+      };
+    });
+
+  const groupedTownSlugs = new Set(groups.flatMap((group) => group.towns.map((town) => town.slug)));
+  const otherAreas = areas.filter((area) => {
+    if (area.kind === "region") return !structuredRegionSlugs.has(area.slug);
+    return !baseTownSlugs.has(area.slug) && !groupedTownSlugs.has(area.slug);
+  });
+
+  return {
+    installers,
+    areas,
+    groups,
+    otherAreas,
+    stats: {
+      total: installers.length,
+      mcs: installers.filter((installer) => installer.mcsCertified).length,
+      bus: installers.filter((installer) => installer.offersBusGrant).length,
+      featured: installers.filter((installer) => installer.featured).length,
+    },
+  };
+});
+
+export function getArea(slug: string): Area | undefined {
+  return getDirectory().areas.find((area) => area.slug === slug);
+}
+
+export function getInstallersForArea(area: Area): Installer[] {
+  return getDirectory()
+    .installers.filter((installer) => installerServes(installer, area))
+    .sort(compareInstallers);
+}
+
+export function getInstaller(slug: string): Installer | undefined {
+  return getDirectory().installers.find((installer) => installer.slug === slug);
+}
+
+export function getRelatedInstallers(installer: Installer): Installer[] {
+  const others = getDirectory().installers.filter((candidate) => candidate.slug !== installer.slug);
+  const townSlugs = new Set(installer.townNames.map((name) => slugify(name)));
+  const sameTown =
+    townSlugs.size > 0
+      ? others.filter((candidate) =>
+          candidate.townNames.some((name) => townSlugs.has(slugify(name))),
+        )
+      : [];
+  const sameRegion = others.filter((candidate) =>
+    candidate.regions.some((region) => installer.regions.includes(region)),
+  );
+  const related = [...sameTown];
+  for (const candidate of sameRegion) {
+    if (!related.some((item) => item.slug === candidate.slug)) related.push(candidate);
+  }
+  return related.sort(compareInstallers).slice(0, 3);
+}
