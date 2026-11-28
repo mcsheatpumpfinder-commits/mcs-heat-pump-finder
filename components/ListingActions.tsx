@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useState, type ReactNode } from "react";
 import { homeownerEmail, listingsEmail } from "@/lib/site";
 import type { Installer } from "@/lib/types";
 import { submitWeb3Form } from "@/lib/web3forms";
 import { Modal } from "./Modal";
+import { UpgradeNowButton } from "./UpgradeNowButton";
 
 const fieldClass =
   "mt-1 w-full rounded-2xl border border-line bg-white px-3 py-3 text-base text-ink outline-none focus:border-moss focus:ring-2 focus:ring-moss/20";
@@ -158,8 +159,10 @@ export function ListingActions({ installer }: { installer: Installer }) {
           {claimStatus === "sent" ? (
             <Confirmation
               title={`Claim request sent for ${installer.name}.`}
-              body="Thanks. Your details are in our inbox. We'll use the email address you entered to confirm you represent this listing before it is upgraded."
-            />
+              body="Thanks. Your details are in our inbox. We'll use the email address you entered to confirm you represent this listing. You can upgrade the placement now."
+            >
+              <UpgradeNowButton className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep" />
+            </Confirmation>
           ) : (
             <form
               className="space-y-3"
@@ -214,8 +217,9 @@ export function ListingActions({ installer }: { installer: Installer }) {
             >
               <p className="rounded-2xl bg-gold-soft px-4 py-3 text-sm leading-6 text-gold">
                 A featured listing is pinned above standard results wherever this installer appears,
-                with a gold Featured & Verified badge.
+                with a gold Verified &amp; Featured badge.
               </p>
+              <UpgradeNowButton className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep" />
               <Field label="Your name" name="name" autoComplete="name" />
               <Field label="Work email" name="email" type="email" autoComplete="email" />
               <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
@@ -267,11 +271,20 @@ function Field({
   );
 }
 
-function Confirmation({ title, body }: { title: string; body: string }) {
+function Confirmation({
+  title,
+  body,
+  children,
+}: {
+  title: string;
+  body: string;
+  children?: ReactNode;
+}) {
   return (
-    <div className="space-y-3 rounded-2xl bg-moss-soft px-4 py-5">
+    <div className="space-y-4 rounded-2xl bg-moss-soft px-4 py-5">
       <p className="font-serif text-2xl text-moss-deep">{title}</p>
       <p className="text-sm leading-6 text-ink">{body}</p>
+      {children}
     </div>
   );
 }

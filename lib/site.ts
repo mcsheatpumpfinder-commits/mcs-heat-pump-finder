@@ -6,3 +6,5 @@ export const siteDescription =
 export const homeownerEmail = "hello@mcsheatpumpfinder.co.uk";
 
 export const listingsEmail = "listings@mcsheatpumpfinder.co.uk";
+
+export const featuredCheckoutUrl = "https://buy.stripe.com/8x28wPcvQcKmbhBevOdIA00";

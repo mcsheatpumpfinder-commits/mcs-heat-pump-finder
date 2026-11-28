@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { homeownerEmail, listingsEmail, siteName } from "@/lib/site";
 
 export function Footer() {
@@ -33,6 +34,14 @@ export function Footer() {
               >
                 {listingsEmail}
               </a>
+            </li>
+            <li>
+              <Link
+                className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                href="/upgrade"
+              >
+                Featured placement (£39/month)
+              </Link>
             </li>
           </ul>
           <p className="mt-6 font-semibold text-white">Check the official registers</p>
