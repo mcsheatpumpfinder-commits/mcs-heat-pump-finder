@@ -11,8 +11,11 @@ export type Installer = {
   website: string;
   email: string;
   mcsCertified: boolean;
+  mcsCertificateNumber: string;
   offersBusGrant: boolean;
+  busGrantRegistered: boolean;
   featured: boolean;
+  verified: boolean;
   summary: string;
   sourceFile: string;
   serviceAreas: { name: string; slug: string }[];

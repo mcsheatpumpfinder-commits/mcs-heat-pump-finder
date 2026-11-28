@@ -3,7 +3,7 @@ import type { Installer } from "@/lib/types";
 export function Badges({
   installer,
 }: {
-  installer: Pick<Installer, "featured" | "mcsCertified" | "offersBusGrant">;
+  installer: Pick<Installer, "featured" | "mcsCertified" | "offersBusGrant" | "busGrantRegistered">;
 }) {
   return (
     <ul className="flex flex-wrap gap-2">
@@ -27,7 +27,11 @@ export function Badges({
             : "rounded-full border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink-soft"
         }
       >
-        {installer.offersBusGrant ? "Offers £7,500 BUS grant" : "BUS grant not listed"}
+        {installer.offersBusGrant
+          ? "Offers £7,500 BUS grant"
+          : installer.busGrantRegistered
+            ? "BUS grant registered"
+            : "BUS grant not listed"}
       </li>
     </ul>
   );

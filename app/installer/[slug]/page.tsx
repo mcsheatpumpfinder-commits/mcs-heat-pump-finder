@@ -61,6 +61,7 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
     telephone: installer.phone ? phoneE164(installer.phone) : undefined,
     email: installer.email || undefined,
     url: installer.website || undefined,
+    identifier: installer.mcsCertificateNumber || undefined,
     address: {
       "@type": "PostalAddress",
       addressLocality: installer.townNames[0] || undefined,
@@ -172,6 +173,12 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
               <dt className="font-semibold text-ink-soft">Postcode</dt>
               <dd className="font-semibold text-ink">{installer.postcode || "Not listed"}</dd>
             </div>
+            {installer.mcsCertificateNumber ? (
+              <div>
+                <dt className="font-semibold text-ink-soft">MCS certificate</dt>
+                <dd className="font-semibold text-ink">{installer.mcsCertificateNumber}</dd>
+              </div>
+            ) : null}
           </dl>
           <div className="mt-5">
             <ListingActions installer={installer} />
