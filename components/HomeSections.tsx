@@ -25,7 +25,7 @@ export function AreaIndex({
             <article key={group.region.slug} className="rounded-3xl border border-line bg-paper p-5">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-serif text-2xl text-ink">
-                  <Link href={`/location/${group.region.slug}`} className="hover:text-moss-deep">
+                  <Link href={`/county/${group.region.slug}`} className="hover:text-moss-deep">
                     {group.region.name}
                   </Link>
                 </h3>

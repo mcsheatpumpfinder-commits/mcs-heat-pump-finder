@@ -15,7 +15,26 @@ export function Footer() {
           </p>
         </div>
         <div className="text-sm leading-6">
-          <p className="font-semibold text-white">Contact</p>
+          <p className="font-semibold text-white">Homeowners</p>
+          <ul className="mt-3 space-y-2 text-white/80">
+            <li>
+              <Link
+                className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                href="/grant-checker"
+              >
+                Grant eligibility checker
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                href="/calculator"
+              >
+                Running cost calculator
+              </Link>
+            </li>
+          </ul>
+          <p className="mt-6 font-semibold text-white">Contact</p>
           <ul className="mt-3 space-y-2 text-white/80">
             <li>
               Homeowners:{" "}

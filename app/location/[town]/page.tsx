@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { HomeownerGuide } from "@/components/HomeownerGuide";
 import { InstallerCard } from "@/components/InstallerCard";
+import { LocationQuote } from "@/components/LocationQuote";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { getArea, getDirectory, getInstallersForArea } from "@/lib/installers";
 
@@ -41,7 +42,9 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
   const { town } = await params;
   const area = getArea(town);
   if (!area) notFound();
+  const directory = getDirectory();
   const installers = getInstallersForArea(area);
+  const county = directory.groups.find((group) => group.region.slug === area.slug);
   const intro =
     area.kind === "region"
       ? `Installers who list ${area.name} as their region, or who name it in their coverage.`
@@ -77,6 +80,23 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
           ? " · Featured listings are pinned first"
           : ""}
       </p>
+      <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <LocationQuote town={area.name} />
+        <Link href="/grant-checker" className="text-sm font-semibold text-moss-deep hover:underline">
+          Check the grant
+        </Link>
+        <Link href="/calculator" className="text-sm font-semibold text-moss-deep hover:underline">
+          Estimate running cost
+        </Link>
+        {county ? (
+          <Link
+            href={`/county/${county.region.slug}`}
+            className="text-sm font-semibold text-moss-deep hover:underline"
+          >
+            {area.name} county guide
+          </Link>
+        ) : null}
+      </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {installers.map((installer) => (

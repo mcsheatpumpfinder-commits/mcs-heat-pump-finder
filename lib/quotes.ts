@@ -1,0 +1,73 @@
+export type QuotePrefill = {
+  town?: string;
+  postcode?: string;
+  property?: string;
+  heating?: string;
+  nation?: string;
+  propertyStatus?: string;
+  grant?: string;
+  heatPumpSize?: string;
+  currentFuel?: string;
+  tariff?: string;
+  estimate?: string;
+};
+
+const PARAMS: { key: keyof QuotePrefill; param: string }[] = [
+  { key: "postcode", param: "postcode" },
+  { key: "property", param: "property" },
+  { key: "heating", param: "heating" },
+  { key: "nation", param: "nation" },
+  { key: "propertyStatus", param: "status" },
+  { key: "grant", param: "grant" },
+  { key: "heatPumpSize", param: "size" },
+  { key: "currentFuel", param: "fuel" },
+  { key: "tariff", param: "tariff" },
+  { key: "estimate", param: "estimate" },
+];
+
+export function locationQuoteHref(slug: string, prefill: QuotePrefill): string {
+  const params = new URLSearchParams();
+  params.set("quotes", "1");
+  for (const { key, param } of PARAMS) {
+    const value = prefill[key]?.trim();
+    if (value) params.set(param, value);
+  }
+  return `/location/${slug}?${params.toString()}`;
+}
+
+export function readQuotePrefill(params: URLSearchParams, town: string): QuotePrefill {
+  const read = (key: string) => {
+    const value = params.get(key)?.trim();
+    return value || undefined;
+  };
+  return {
+    town,
+    postcode: read("postcode"),
+    property: read("property"),
+    heating: read("heating"),
+    nation: read("nation"),
+    propertyStatus: read("status"),
+    grant: read("grant"),
+    heatPumpSize: read("size"),
+    currentFuel: read("fuel"),
+    tariff: read("tariff"),
+    estimate: read("estimate"),
+  };
+}
+
+export function quoteDetailRows(prefill: QuotePrefill): { label: string; value: string }[] {
+  const rows: { label: string; value: string | undefined }[] = [
+    { label: "Town", value: prefill.town },
+    { label: "Postcode", value: prefill.postcode },
+    { label: "Country", value: prefill.nation },
+    { label: "Property", value: prefill.property },
+    { label: "Heating", value: prefill.heating },
+    { label: "Status", value: prefill.propertyStatus },
+    { label: "Grant", value: prefill.grant },
+    { label: "Heat pump", value: prefill.heatPumpSize },
+    { label: "Current fuel", value: prefill.currentFuel },
+    { label: "Tariff", value: prefill.tariff },
+    { label: "Estimate", value: prefill.estimate },
+  ];
+  return rows.filter((row): row is { label: string; value: string } => Boolean(row.value));
+}

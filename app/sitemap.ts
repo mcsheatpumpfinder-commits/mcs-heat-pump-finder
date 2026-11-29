@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/site";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const { installers, areas } = getDirectory();
+  const { installers, areas, groups } = getDirectory();
   const lastModified = new Date();
 
   const pages: MetadataRoute.Sitemap = [
@@ -21,7 +21,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.4,
     },
+    {
+      url: `${siteUrl}/grant-checker`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${siteUrl}/calculator`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
   ];
+
+  for (const group of groups) {
+    pages.push({
+      url: `${siteUrl}/county/${group.region.slug}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    });
+  }
 
   for (const area of areas) {
     pages.push({

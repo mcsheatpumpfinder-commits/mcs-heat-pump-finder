@@ -12,6 +12,7 @@ import {
   toTelHref,
   websiteHref,
 } from "./format";
+import type { SearchPlace, SearchPostcode } from "./search";
 import type { Area, Directory, Installer, RegionGroup } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -71,6 +72,20 @@ const BLOCKED_WORDS = new Set([
   "stiebel",
   "eltron",
   "family",
+  "underfloor",
+  "daikin",
+  "vaillant",
+  "valliant",
+  "bosch",
+  "mitsubishi",
+  "samsung",
+  "nibe",
+  "viessmann",
+  "panasonic",
+  "dimplex",
+  "hitachi",
+  "midea",
+  "kensa",
 ]);
 
 const BLOCKED_EXACT = new Set([
@@ -107,6 +122,21 @@ const BLOCKED_EXACT = new Set([
   "wear",
   "galloway",
   "airport",
+  "underfloor",
+  "daikin",
+  "vaillant",
+  "valliant",
+  "bosch",
+  "scottish",
+  "mitsubishi",
+  "samsung",
+  "nibe",
+  "viessmann",
+  "panasonic",
+  "dimplex",
+  "hitachi",
+  "midea",
+  "kensa",
 ]);
 
 function headerKey(value: string): string {
@@ -183,6 +213,9 @@ function inferCoverageKind(name: string): "town" | "region" {
   return "town";
 }
 
+const PREMISES_PATTERN =
+  /\b(mill|farm|estate|park|road|court|industrial|lane|drive|close|esplanade|house|way|airport|hill|wharf|studio|studios|industries|industry|centre|center|box|signal|avenue|crescent|square|yard|gardens|business)\b/i;
+
 function acceptablePlace(place: string, installer: Installer): boolean {
   if (place.length < 4 || place.length > 42) return false;
   const words = place.split(/\s+/).filter(Boolean);
@@ -192,9 +225,8 @@ function acceptablePlace(place: string, installer: Installer): boolean {
   if (words.some((word) => BLOCKED_WORDS.has(word.toLowerCase().replace(/[^a-z'’]/g, "")))) {
     return false;
   }
-  if (/\b(mill|farm|estate|park|road|court|industrial|lane|drive|close|esplanade|house|way|airport)\b/i.test(place)) {
-    return false;
-  }
+  if (PREMISES_PATTERN.test(place)) return false;
+  if (/^the\s+/i.test(place)) return false;
   if (/\bstreet\b/i.test(place) && !/-le-street$/i.test(place)) return false;
 
   const companyWords = new Set(
@@ -430,4 +462,39 @@ export function getRelatedInstallers(installer: Installer): Installer[] {
     if (!related.some((item) => item.slug === candidate.slug)) related.push(candidate);
   }
   return related.sort(compareInstallers).slice(0, 3);
+}
+
+export function getSearchCatalog(): { places: SearchPlace[]; postcodes: SearchPostcode[] } {
+  const { areas, installers } = getDirectory();
+  const places: SearchPlace[] = areas.map((area) => ({
+    name: area.name,
+    slug: area.slug,
+    kind: area.kind,
+    count: area.count,
+  }));
+  const placeBySlug = new Map(places.map((place) => [place.slug, place]));
+  const postcodes: SearchPostcode[] = [];
+  const seen = new Set<string>();
+
+  for (const installer of installers) {
+    if (!installer.postcode) continue;
+    const compact = installer.postcode.toLowerCase().replace(/\s+/g, "");
+    if (compact.length < 2) continue;
+    for (const townName of installer.townNames) {
+      const slug = slugify(townName);
+      const place = placeBySlug.get(slug);
+      if (!place || place.kind !== "town") continue;
+      const key = `${compact}|${slug}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      postcodes.push({
+        compact,
+        display: installer.postcode.toUpperCase(),
+        slug,
+        name: place.name,
+      });
+    }
+  }
+
+  return { places, postcodes };
 }
