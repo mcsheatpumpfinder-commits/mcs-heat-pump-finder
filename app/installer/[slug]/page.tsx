@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Badges } from "@/components/Badges";
+import { InstallerBadge } from "@/components/InstallerBadge";
 import { InstallerCard } from "@/components/InstallerCard";
 import { ListingActions } from "@/components/ListingActions";
 import { PageSkeleton } from "@/components/PageSkeleton";
@@ -196,6 +197,10 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
           </div>
         </section>
       ) : null}
+
+      <div className="mt-12">
+        <InstallerBadge />
+      </div>
     </div>
   );
 }

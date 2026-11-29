@@ -435,6 +435,38 @@ export function getArea(slug: string): Area | undefined {
   return getDirectory().areas.find((area) => area.slug === slug);
 }
 
+export function getParentCounty(area: Area): Area | undefined {
+  const directory = getDirectory();
+  const direct = directory.groups.find((group) => group.region.slug === area.slug);
+  if (direct) return direct.region;
+  if (area.kind !== "town") return undefined;
+
+  const listed = directory.groups.filter((group) =>
+    group.towns.some((town) => town.slug === area.slug),
+  );
+  if (listed.length === 1) return listed[0].region;
+
+  const scores = new Map<string, number>();
+  for (const installer of directory.installers) {
+    const basedHere = installer.townNames.some((name) => slugify(name) === area.slug);
+    const coversHere =
+      !basedHere && installer.serviceAreas.some((serviceArea) => serviceArea.slug === area.slug);
+    if (!basedHere && !coversHere) continue;
+    for (const region of installer.regions) {
+      const slug = slugify(region);
+      if (!directory.groups.some((group) => group.region.slug === slug)) continue;
+      scores.set(slug, (scores.get(slug) ?? 0) + (basedHere ? 2 : 1));
+    }
+  }
+
+  const pool = listed.length > 0 ? listed : directory.groups;
+  const ranked = [...pool].sort(
+    (a, b) => (scores.get(b.region.slug) ?? 0) - (scores.get(a.region.slug) ?? 0),
+  );
+  const best = ranked.find((group) => (scores.get(group.region.slug) ?? 0) > 0);
+  return best?.region ?? listed[0]?.region;
+}
+
 export function getInstallersForArea(area: Area): Installer[] {
   return getDirectory()
     .installers.filter((installer) => installerServes(installer, area))

@@ -6,7 +6,7 @@ import { HomeownerGuide } from "@/components/HomeownerGuide";
 import { InstallerCard } from "@/components/InstallerCard";
 import { LocationQuote } from "@/components/LocationQuote";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { getArea, getDirectory, getInstallersForArea } from "@/lib/installers";
+import { getArea, getDirectory, getInstallersForArea, getParentCounty } from "@/lib/installers";
 
 export const dynamicParams = false;
 
@@ -42,9 +42,8 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
   const { town } = await params;
   const area = getArea(town);
   if (!area) notFound();
-  const directory = getDirectory();
   const installers = getInstallersForArea(area);
-  const county = directory.groups.find((group) => group.region.slug === area.slug);
+  const county = getParentCounty(area);
   const intro =
     area.kind === "region"
       ? `Installers who list ${area.name} as their region, or who name it in their coverage.`
@@ -80,22 +79,27 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
           ? " · Featured listings are pinned first"
           : ""}
       </p>
+      {county ? (
+        <p className="mt-3">
+          <Link
+            href={`/county/${county.slug}`}
+            className="text-sm font-semibold text-moss-deep hover:underline"
+          >
+            View all MCS installers in {county.name} →
+          </Link>
+        </p>
+      ) : null}
+      <Link
+        href="/grant-checker"
+        className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-line bg-moss-soft px-4 py-3 text-sm font-semibold text-moss-deep hover:border-moss"
+      >
+        Check £7,500 Grant Eligibility →
+      </Link>
       <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <LocationQuote town={area.name} />
-        <Link href="/grant-checker" className="text-sm font-semibold text-moss-deep hover:underline">
-          Check the grant
-        </Link>
         <Link href="/calculator" className="text-sm font-semibold text-moss-deep hover:underline">
           Estimate running cost
         </Link>
-        {county ? (
-          <Link
-            href={`/county/${county.region.slug}`}
-            className="text-sm font-semibold text-moss-deep hover:underline"
-          >
-            {area.name} county guide
-          </Link>
-        ) : null}
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
