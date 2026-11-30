@@ -1214,5 +1214,473 @@
     "outcode": "L24",
     "country": "England",
     "approximate": true
+  },
+  "CA119BB": {
+    "postcode": "CA11 9BB",
+    "latitude": 54.666065,
+    "longitude": -2.771166,
+    "region": "North West",
+    "adminDistrict": "Westmorland and Furness",
+    "outcode": "CA11",
+    "country": "England"
+  },
+  "CA72BD": {
+    "postcode": "CA7 2BD",
+    "latitude": 54.754331,
+    "longitude": -3.340223,
+    "region": "North West",
+    "adminDistrict": "Cumberland",
+    "outcode": "CA7",
+    "country": "England"
+  },
+  "LA231DX": {
+    "postcode": "LA23 1DX",
+    "latitude": 54.378157,
+    "longitude": -2.906503,
+    "region": "North West",
+    "adminDistrict": "Westmorland and Furness",
+    "outcode": "LA23",
+    "country": "England"
+  },
+  "CA166PF": {
+    "postcode": "CA16 6PF",
+    "latitude": 54.533219,
+    "longitude": -2.392287,
+    "region": "North West",
+    "adminDistrict": "Westmorland and Furness",
+    "outcode": "CA16",
+    "country": "England"
+  },
+  "NE233XL": {
+    "postcode": "NE23 3XL",
+    "latitude": 55.100939,
+    "longitude": -1.570206,
+    "region": "North East",
+    "adminDistrict": "Northumberland",
+    "outcode": "NE23",
+    "country": "England"
+  },
+  "NE639YE": {
+    "postcode": "NE63 9YE",
+    "latitude": 55.172399,
+    "longitude": -1.536955,
+    "region": "North East",
+    "adminDistrict": "Northumberland",
+    "outcode": "NE63",
+    "country": "England"
+  },
+  "NE437EX": {
+    "postcode": "NE43 7EX",
+    "latitude": 54.93815,
+    "longitude": -1.895264,
+    "region": "North East",
+    "adminDistrict": "Northumberland",
+    "outcode": "NE43",
+    "country": "England"
+  },
+  "DL78UQ": {
+    "postcode": "DL7 8UQ",
+    "latitude": 54.34364,
+    "longitude": -1.442785,
+    "region": "Yorkshire and The Humber",
+    "adminDistrict": "North Yorkshire",
+    "outcode": "DL7",
+    "country": "England"
+  },
+  "YO188NW": {
+    "postcode": "YO18 8NW",
+    "latitude": 54.251692,
+    "longitude": -0.788094,
+    "region": "Yorkshire and The Humber",
+    "adminDistrict": "North Yorkshire",
+    "outcode": "YO18",
+    "country": "England"
+  },
+  "HG33NJ": {
+    "postcode": "HG3 3NJ",
+    "latitude": 54.079431,
+    "longitude": -1.536443,
+    "region": "Yorkshire and The Humber",
+    "adminDistrict": "North Yorkshire",
+    "outcode": "HG3",
+    "country": "England"
+  },
+  "HU179RT": {
+    "postcode": "HU17 9RT",
+    "latitude": 53.858726,
+    "longitude": -0.402208,
+    "region": "Yorkshire and The Humber",
+    "adminDistrict": "East Riding of Yorkshire",
+    "outcode": "HU17",
+    "country": "England"
+  },
+  "YO258HL": {
+    "postcode": "YO25 8HL",
+    "latitude": 54.01906,
+    "longitude": -0.325508,
+    "region": "Yorkshire and The Humber",
+    "adminDistrict": "East Riding of Yorkshire",
+    "outcode": "YO25",
+    "country": "England"
+  },
+  "TR49LD": {
+    "postcode": "TR4 9LD",
+    "latitude": 50.261693,
+    "longitude": -5.123058,
+    "region": "South West",
+    "adminDistrict": "Cornwall",
+    "outcode": "TR4",
+    "country": "England"
+  },
+  "TR72SX": {
+    "postcode": "TR7 2SX",
+    "latitude": 50.405689,
+    "longitude": -5.06117,
+    "region": "South West",
+    "adminDistrict": "Cornwall",
+    "outcode": "TR7",
+    "country": "England"
+  },
+  "TR130FG": {
+    "postcode": "TR13 0FG",
+    "latitude": 50.114761,
+    "longitude": -5.267446,
+    "region": "South West",
+    "adminDistrict": "Cornwall",
+    "outcode": "TR13",
+    "country": "England"
+  },
+  "PL178QS": {
+    "postcode": "PL17 8QS",
+    "latitude": 50.519927,
+    "longitude": -4.313704,
+    "region": "South West",
+    "adminDistrict": "Cornwall",
+    "outcode": "PL17",
+    "country": "England"
+  },
+  "TR274DG": {
+    "postcode": "TR27 4DG",
+    "latitude": 50.189329,
+    "longitude": -5.416556,
+    "region": "South West",
+    "adminDistrict": "Cornwall",
+    "outcode": "TR27",
+    "country": "England"
+  },
+  "EX311AB": {
+    "postcode": "EX31 1AB",
+    "latitude": 51.085023,
+    "longitude": -4.082581,
+    "region": "South West",
+    "adminDistrict": "North Devon",
+    "outcode": "EX31",
+    "country": "England"
+  },
+  "TQ27QL": {
+    "postcode": "TQ2 7QL",
+    "latitude": 50.484674,
+    "longitude": -3.547977,
+    "region": "South West",
+    "adminDistrict": "Torbay",
+    "outcode": "TQ2",
+    "country": "England"
+  },
+  "TQ32HN": {
+    "postcode": "TQ3 2HN",
+    "latitude": 50.444556,
+    "longitude": -3.56247,
+    "region": "South West",
+    "adminDistrict": "Torbay",
+    "outcode": "TQ3",
+    "country": "England"
+  },
+  "TQ123SH": {
+    "postcode": "TQ12 3SH",
+    "latitude": 50.542496,
+    "longitude": -3.597135,
+    "region": "South West",
+    "adminDistrict": "Teignbridge",
+    "outcode": "TQ12",
+    "country": "England"
+  },
+  "PL210TP": {
+    "postcode": "PL21 0TP",
+    "latitude": 50.35044,
+    "longitude": -3.893092,
+    "region": "South West",
+    "adminDistrict": "South Hams",
+    "outcode": "PL21",
+    "country": "England"
+  },
+  "BA68RH": {
+    "postcode": "BA6 8RH",
+    "latitude": 51.113608,
+    "longitude": -2.65994,
+    "region": "South West",
+    "adminDistrict": "Somerset",
+    "outcode": "BA6",
+    "country": "England"
+  },
+  "TA64SY": {
+    "postcode": "TA6 4SY",
+    "latitude": 51.14212,
+    "longitude": -2.990447,
+    "region": "South West",
+    "adminDistrict": "Somerset",
+    "outcode": "TA6",
+    "country": "England"
+  },
+  "TA78QB": {
+    "postcode": "TA7 8QB",
+    "latitude": 51.152528,
+    "longitude": -2.938667,
+    "region": "South West",
+    "adminDistrict": "Somerset",
+    "outcode": "TA7",
+    "country": "England"
+  },
+  "TA135LW": {
+    "postcode": "TA13 5LW",
+    "latitude": 50.938701,
+    "longitude": -2.79762,
+    "region": "South West",
+    "adminDistrict": "Somerset",
+    "outcode": "TA13",
+    "country": "England"
+  },
+  "TA248AY": {
+    "postcode": "TA24 8AY",
+    "latitude": 51.205879,
+    "longitude": -3.488578,
+    "region": "South West",
+    "adminDistrict": "Somerset",
+    "outcode": "TA24",
+    "country": "England"
+  },
+  "DT27AJ": {
+    "postcode": "DT2 7AJ",
+    "latitude": 50.78819,
+    "longitude": -2.472253,
+    "region": "South West",
+    "adminDistrict": "Dorset",
+    "outcode": "DT2",
+    "country": "England"
+  },
+  "DT117UZ": {
+    "postcode": "DT11 7UZ",
+    "latitude": 50.868666,
+    "longitude": -2.160809,
+    "region": "South West",
+    "adminDistrict": "Dorset",
+    "outcode": "DT11",
+    "country": "England"
+  },
+  "DT63FH": {
+    "postcode": "DT6 3FH",
+    "latitude": 50.749034,
+    "longitude": -2.744579,
+    "region": "South West",
+    "adminDistrict": "Dorset",
+    "outcode": "DT6",
+    "country": "England"
+  },
+  "DT93RQ": {
+    "postcode": "DT9 3RQ",
+    "latitude": 50.941848,
+    "longitude": -2.520835,
+    "region": "South West",
+    "adminDistrict": "Dorset",
+    "outcode": "DT9",
+    "country": "England"
+  },
+  "BH217DZ": {
+    "postcode": "BH21 7DZ",
+    "latitude": 50.843661,
+    "longitude": -1.937588,
+    "region": "South West",
+    "adminDistrict": "Dorset",
+    "outcode": "BH21",
+    "country": "England"
+  },
+  "NR218NL": {
+    "postcode": "NR21 8NL",
+    "latitude": 52.83422,
+    "longitude": 0.868727,
+    "region": "East of England",
+    "adminDistrict": "North Norfolk",
+    "outcode": "NR21",
+    "country": "England"
+  },
+  "PE305DD": {
+    "postcode": "PE30 5DD",
+    "latitude": 52.742121,
+    "longitude": 0.403434,
+    "region": "East of England",
+    "adminDistrict": "King's Lynn and West Norfolk",
+    "outcode": "PE30",
+    "country": "England"
+  },
+  "PE318SE": {
+    "postcode": "PE31 8SE",
+    "latitude": 52.853076,
+    "longitude": 0.72102,
+    "region": "East of England",
+    "adminDistrict": "King's Lynn and West Norfolk",
+    "outcode": "PE31",
+    "country": "England"
+  },
+  "NR280AJ": {
+    "postcode": "NR28 0AJ",
+    "latitude": 52.829216,
+    "longitude": 1.383828,
+    "region": "East of England",
+    "adminDistrict": "North Norfolk",
+    "outcode": "NR28",
+    "country": "England"
+  },
+  "NR257PW": {
+    "postcode": "NR25 7PW",
+    "latitude": 52.947709,
+    "longitude": 1.010253,
+    "region": "East of England",
+    "adminDistrict": "North Norfolk",
+    "outcode": "NR25",
+    "country": "England"
+  },
+  "NR310NH": {
+    "postcode": "NR31 0NH",
+    "latitude": 52.591628,
+    "longitude": 1.710378,
+    "region": "East of England",
+    "adminDistrict": "Great Yarmouth",
+    "outcode": "NR31",
+    "country": "England"
+  },
+  "IP224BG": {
+    "postcode": "IP22 4BG",
+    "latitude": 52.372607,
+    "longitude": 1.098759,
+    "region": "East of England",
+    "adminDistrict": "South Norfolk",
+    "outcode": "IP22",
+    "country": "England"
+  },
+  "IP146JZ": {
+    "postcode": "IP14 6JZ",
+    "latitude": 52.232977,
+    "longitude": 1.206846,
+    "region": "East of England",
+    "adminDistrict": "Mid Suffolk",
+    "outcode": "IP14",
+    "country": "England"
+  },
+  "IP172NL": {
+    "postcode": "IP17 2NL",
+    "latitude": 52.224252,
+    "longitude": 1.492262,
+    "region": "East of England",
+    "adminDistrict": "East Suffolk",
+    "outcode": "IP17",
+    "country": "England"
+  },
+  "IP39GU": {
+    "postcode": "IP3 9GU",
+    "latitude": 52.029458,
+    "longitude": 1.222336,
+    "region": "East of England",
+    "adminDistrict": "Ipswich",
+    "outcode": "IP3",
+    "country": "England"
+  },
+  "CB248TX": {
+    "postcode": "CB24 8TX",
+    "latitude": 52.283972,
+    "longitude": 0.123555,
+    "region": "East of England",
+    "adminDistrict": "South Cambridgeshire",
+    "outcode": "CB24",
+    "country": "England"
+  },
+  "CB223JH": {
+    "postcode": "CB22 3JH",
+    "latitude": 52.128684,
+    "longitude": 0.180888,
+    "region": "East of England",
+    "adminDistrict": "South Cambridgeshire",
+    "outcode": "CB22",
+    "country": "England"
+  },
+  "CB244QG": {
+    "postcode": "CB24 4QG",
+    "latitude": 52.301972,
+    "longitude": -0.003632,
+    "region": "East of England",
+    "adminDistrict": "South Cambridgeshire",
+    "outcode": "CB24",
+    "country": "England"
+  },
+  "PE273NJ": {
+    "postcode": "PE27 3NJ",
+    "latitude": 52.337563,
+    "longitude": -0.06427,
+    "region": "East of England",
+    "adminDistrict": "Huntingdonshire",
+    "outcode": "PE27",
+    "country": "England"
+  },
+  "CB74PQ": {
+    "postcode": "CB7 4PQ",
+    "latitude": 52.401216,
+    "longitude": 0.266848,
+    "region": "East of England",
+    "adminDistrict": "East Cambridgeshire",
+    "outcode": "CB7",
+    "country": "England"
+  },
+  "PE113NA": {
+    "postcode": "PE11 3NA",
+    "latitude": 52.783843,
+    "longitude": -0.203645,
+    "region": "East Midlands",
+    "adminDistrict": "South Holland",
+    "outcode": "PE11",
+    "country": "England"
+  },
+  "PE235DR": {
+    "postcode": "PE23 5DR",
+    "latitude": 53.174876,
+    "longitude": 0.095224,
+    "region": "East Midlands",
+    "adminDistrict": "East Lindsey",
+    "outcode": "PE23",
+    "country": "England"
+  },
+  "LN76TG": {
+    "postcode": "LN7 6TG",
+    "latitude": 53.497646,
+    "longitude": -0.303148,
+    "region": "East Midlands",
+    "adminDistrict": "West Lindsey",
+    "outcode": "LN7",
+    "country": "England"
+  },
+  "PE94EJ": {
+    "postcode": "PE9 4EJ",
+    "latitude": 52.663551,
+    "longitude": -0.511618,
+    "region": "East Midlands",
+    "adminDistrict": "Rutland",
+    "outcode": "PE9",
+    "country": "England"
+  },
+  "PE322NB": {
+    "postcode": "PE32 2NB",
+    "latitude": 52.697992,
+    "longitude": 0.823712,
+    "region": "East of England",
+    "adminDistrict": "Breckland",
+    "outcode": "PE32",
+    "country": "England"
   }
 }
