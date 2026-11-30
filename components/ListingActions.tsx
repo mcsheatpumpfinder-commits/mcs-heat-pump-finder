@@ -31,7 +31,7 @@ export function ListingActions({ installer }: { installer: Installer }) {
     <>
       <div className="flex flex-col gap-2">
         <QuoteButton prefill={quotePrefill} className={quoteClass}>
-          Get Free Quote
+          Request Free Quote
         </QuoteButton>
         <button
           type="button"
@@ -56,7 +56,7 @@ export function ListingActions({ installer }: { installer: Installer }) {
             prefill={quotePrefill}
             className="inline-flex min-h-12 flex-[1.4] items-center justify-center rounded-full bg-copper px-4 text-sm font-semibold text-white"
           >
-            Get Free Quote
+            Request Free Quote
           </QuoteButton>
         </div>
       </div>

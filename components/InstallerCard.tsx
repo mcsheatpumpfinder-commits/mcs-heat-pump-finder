@@ -72,7 +72,7 @@ export function InstallerCard({ installer }: { installer: Installer }) {
           </a>
         ) : null}
         <QuoteButton prefill={quotePrefill} className={quoteClass}>
-          Get Free Quote
+          Request Free Quote
         </QuoteButton>
         <Link
           href={`/installer/${installer.slug}`}
