@@ -157,7 +157,29 @@ const BLOCKED_EXACT = new Set([
   "hitachi",
   "midea",
   "kensa",
+  "based",
 ]);
+
+/** Premises and trading names that the coverage parser must not publish as towns. */
+const BLOCKED_PLACES = new Set([
+  "based",
+  "old yarn mills",
+  "ransomes europark",
+  "riverside works on hull bridge",
+  "swift units",
+  "harvest cornwall",
+  "brayton domain",
+  "gapton hall",
+  "caistor top",
+]);
+
+/**
+ * Coverage towns that belong on a county card.
+ * "West Bromwich" would otherwise stay in Wider areas because it is only named in a summary.
+ */
+const COVERAGE_TOWN_PARENT: Record<string, string> = {
+  "west-bromwich": "west-midlands",
+};
 
 function headerKey(value: string): string {
   return value
@@ -223,6 +245,7 @@ function redactFreeListingCopy(summary: string): string {
 
 function inferCoverageKind(name: string): "town" | "region" {
   const lower = name.toLowerCase();
+  if (COVERAGE_TOWN_PARENT[slugify(name)]) return "town";
   const townish =
     /\bshields\b/.test(lower) || /(?:upon|-on-|-by-the-|-le-|-in-)/.test(lower);
   if (townish) return "town";
@@ -241,18 +264,19 @@ function inferCoverageKind(name: string): "town" | "region" {
 }
 
 const PREMISES_PATTERN =
-  /\b(mill|farm|estate|park|road|court|industrial|lane|drive|close|esplanade|house|way|airport|hill|wharf|studio|studios|industries|industry|centre|center|box|signal|avenue|crescent|square|yard|gardens|business)\b/i;
+  /\b(mill|mills|farm|estate|park|road|court|industrial|lane|drive|close|esplanade|house|way|airport|hill|wharf|studio|studios|industries|industry|centre|center|box|signal|avenue|crescent|square|yard|gardens|business|works|europark|units|domain|business\s+park|trading\s+estate)\b/i;
 
 function acceptablePlace(place: string, installer: Installer): boolean {
   if (place.length < 4 || place.length > 42) return false;
   const words = place.split(/\s+/).filter(Boolean);
   if (words.length > 5) return false;
-  if (BLOCKED_EXACT.has(place.toLowerCase())) return false;
+  const lower = place.toLowerCase();
+  if (BLOCKED_EXACT.has(lower) || BLOCKED_PLACES.has(lower)) return false;
+  if (PREMISES_PATTERN.test(place)) return false;
   if (/of england$/i.test(place)) return false;
   if (words.some((word) => BLOCKED_WORDS.has(word.toLowerCase().replace(/[^a-z'’]/g, "")))) {
     return false;
   }
-  if (PREMISES_PATTERN.test(place)) return false;
   if (/^the\s+/i.test(place)) return false;
   if (/\bstreet\b/i.test(place) && !/-le-street$/i.test(place)) return false;
 
@@ -439,6 +463,11 @@ export const getDirectory = cache((): Directory => {
           const town = areaBySlug.get(slugify(townName));
           if (town?.kind === "town") towns.set(town.slug, town);
         }
+      }
+      for (const [townSlug, parentSlug] of Object.entries(COVERAGE_TOWN_PARENT)) {
+        if (parentSlug !== region.slug) continue;
+        const town = areaBySlug.get(townSlug);
+        if (town?.kind === "town") towns.set(town.slug, town);
       }
       return {
         region,

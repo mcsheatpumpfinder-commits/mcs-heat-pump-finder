@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { FooterEmail } from "@/components/FooterEmail";
 import { homeownerEmail, listingsEmail, siteName } from "@/lib/site";
+
+const emailClass =
+  "underline decoration-white/30 underline-offset-4 hover:decoration-white";
 
 export function Footer() {
   return (
@@ -38,21 +42,11 @@ export function Footer() {
           <ul className="mt-3 space-y-2 text-white/80">
             <li>
               Homeowners:{" "}
-              <a
-                className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
-                href={`mailto:${homeownerEmail}`}
-              >
-                {homeownerEmail}
-              </a>
+              <FooterEmail email={homeownerEmail} className={emailClass} />
             </li>
             <li>
               Listing claims:{" "}
-              <a
-                className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
-                href={`mailto:${listingsEmail}`}
-              >
-                {listingsEmail}
-              </a>
+              <FooterEmail email={listingsEmail} className={emailClass} />
             </li>
             <li>
               <Link
