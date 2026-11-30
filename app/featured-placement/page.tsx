@@ -5,7 +5,7 @@ import { getDirectory } from "@/lib/installers";
 export const metadata: Metadata = {
   title: "Featured placement",
   description:
-    "Compare a free MCS installer listing with Featured placement at £39 a month. Featured partners are pinned to the top and can show a direct phone number and website link.",
+    "Compare a free MCS installer listing with Featured placement. The first 20 installers lock in £39 a month or £349 a year for life. After that, the standard rate is £79 a month.",
 };
 
 export default function FeaturedPlacementPage() {

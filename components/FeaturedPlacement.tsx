@@ -20,8 +20,11 @@ const featuredPoints = [
   "Pinned above free listings in town, county and search results",
   "Featured & Verified badge on the card",
   "Direct phone number and website link",
-  "£39 a month, cancel any time in Stripe",
+  "Founding rate locked for life while the listing stays active",
 ];
+
+const rateBadgeClass =
+  "inline-flex w-fit rounded-full border border-gold-line bg-white px-3 py-1 text-xs font-bold leading-5 text-gold";
 
 export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
   const [businessName, setBusinessName] = useState("");
@@ -61,9 +64,17 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
         Free listing or Featured placement
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
-        Every MCS installer can stay in the directory for free. Featured placement is £39 a month and
-        pins the business to the top of its local results.
+        Every MCS installer can stay in the directory for free. Featured placement pins the business
+        to the top of its local results. The first 20 installers lock in the founding rate.
       </p>
+      <aside className="mt-6 max-w-3xl rounded-3xl border border-gold-line bg-gold-soft px-5 py-4 text-sm leading-6 text-ink">
+        <p>
+          <span className="font-semibold">Early Adopter Lock-In:</span> The first 20 UK MCS installers
+          lock in our £39/mo (£349/yr) Founding Partner rate permanently for as long as their listing
+          stays active. Once those 20 founding spots are filled, new featured listings move to our
+          standard £79/mo rate.
+        </p>
+      </aside>
 
       <label className="mt-8 block max-w-xl text-sm font-semibold text-ink" htmlFor="featured-business">
         Business name
@@ -93,9 +104,24 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
         <article className="flex flex-col rounded-3xl border-2 border-gold-line bg-gradient-to-b from-gold-soft/80 to-moss-soft/50 p-6 ring-1 ring-moss/30">
           <p className="text-sm font-bold tracking-wide text-gold uppercase">Featured & Verified</p>
           <h2 className="mt-2 font-serif text-3xl text-ink">Featured Partner</h2>
-          <p className="mt-3 font-serif text-4xl text-ink">
-            £39<span className="text-xl text-ink-soft">/month</span>
-          </p>
+          <div className="mt-4">
+            <p className={rateBadgeClass}>Founding Partner Rate — Locked for Life</p>
+            <p className="mt-2 font-serif text-4xl text-ink">
+              £39<span className="text-xl text-ink-soft">/month</span>
+            </p>
+            <p className="mt-1 text-sm text-ink-soft line-through decoration-ink-soft/80">
+              £79/month standard rate
+            </p>
+          </div>
+          <div className="mt-5">
+            <p className={rateBadgeClass}>Founding Annual Partner — Save £119 + Rate Locked for Life</p>
+            <p className="mt-2 font-serif text-4xl text-ink">
+              £349<span className="text-xl text-ink-soft">/year</span>
+            </p>
+            <p className="mt-1 text-sm text-ink-soft line-through decoration-ink-soft/80">
+              £699/year standard rate
+            </p>
+          </div>
           <ul className="mt-5 space-y-3 text-sm leading-6 text-ink">
             {featuredPoints.map((point) => (
               <li key={point}>{point}</li>
@@ -143,7 +169,7 @@ const faqs = [
   {
     question: "How does billing work?",
     answer:
-      "Monthly Featured is £39, charged each month by Stripe. Founding Annual Partner is £349 charged once for the year. That is £119 less than twelve monthly payments, equal to three months free. After Stripe confirms payment, the listing is marked featured.",
+      "The founding rate is £39 a month or £349 a year, locked for as long as the listing stays active. Monthly is charged each month by Stripe. The annual plan is charged once for the year, £119 less than twelve founding monthly payments. After the first 20 founding spots are filled, new featured listings are £79 a month. After Stripe confirms payment, the listing is marked featured.",
   },
   {
     question: "How many featured installers can one town have?",
