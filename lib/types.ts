@@ -6,6 +6,8 @@ export type Installer = {
   regions: string[];
   regionLabel: string;
   postcode: string;
+  latitude: number | null;
+  longitude: number | null;
   phone: string;
   phoneHref: string;
   website: string;

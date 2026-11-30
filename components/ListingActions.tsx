@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useState, type ReactNode } from "react";
-import { installerQuotePrefill } from "@/lib/quotes";
+import { installerQuotePrefill, toQuoteOptions, type QuoteInstallerOption } from "@/lib/quotes";
 import { listingsEmail } from "@/lib/site";
 import type { Installer } from "@/lib/types";
 import { submitWeb3Form } from "@/lib/web3forms";
@@ -12,7 +12,13 @@ import { UpgradeNowButton } from "./UpgradeNowButton";
 const fieldClass =
   "mt-1 w-full rounded-2xl border border-line bg-white px-3 py-3 text-base text-ink outline-none focus:border-moss focus:ring-2 focus:ring-moss/20";
 
-export function ListingActions({ installer }: { installer: Installer }) {
+export function ListingActions({
+  installer,
+  quoteInstallers,
+}: {
+  installer: Installer;
+  quoteInstallers?: Installer[];
+}) {
   const [open, setOpen] = useState<"claim" | null>(null);
   const [claimStatus, setClaimStatus] = useState<FormStatus>("idle");
   const [claimError, setClaimError] = useState("");
@@ -20,6 +26,7 @@ export function ListingActions({ installer }: { installer: Installer }) {
   const place = installer.town || installer.regionLabel || "Not listed";
   const featured = installer.isFeatured || installer.featured;
   const quotePrefill = installerQuotePrefill(installer);
+  const options: QuoteInstallerOption[] = toQuoteOptions(quoteInstallers ?? [installer]);
   const quoteClass =
     "inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-copper px-4 text-sm font-semibold text-white hover:bg-copper-deep";
 
@@ -30,7 +37,7 @@ export function ListingActions({ installer }: { installer: Installer }) {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <QuoteButton prefill={quotePrefill} className={quoteClass}>
+        <QuoteButton prefill={quotePrefill} installers={options} className={quoteClass}>
           Request Free Quote
         </QuoteButton>
         <button
@@ -54,6 +61,7 @@ export function ListingActions({ installer }: { installer: Installer }) {
           ) : null}
           <QuoteButton
             prefill={quotePrefill}
+            installers={options}
             className="inline-flex min-h-12 flex-[1.4] items-center justify-center rounded-full bg-copper px-4 text-sm font-semibold text-white"
           >
             Request Free Quote
@@ -68,7 +76,10 @@ export function ListingActions({ installer }: { installer: Installer }) {
               title={`Claim request sent for ${installer.name}.`}
               body="Thanks. Your details are in our inbox. We'll use the email address you entered to confirm you represent this listing. You can upgrade the placement now."
             >
-              <UpgradeNowButton className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep" />
+              <UpgradeNowButton
+                slug={installer.slug}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep"
+              />
             </Confirmation>
           ) : (
             <form
@@ -126,7 +137,10 @@ export function ListingActions({ installer }: { installer: Installer }) {
                 A featured listing is pinned above standard results wherever this installer appears,
                 with a gold Verified &amp; Featured badge.
               </p>
-              <UpgradeNowButton className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep" />
+              <UpgradeNowButton
+                slug={installer.slug}
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-gold px-6 text-sm font-semibold text-white hover:bg-moss-deep"
+              />
               <Field label="Your name" name="name" autoComplete="name" />
               <Field label="Work email" name="email" type="email" autoComplete="email" />
               <Field label="Phone" name="phone" type="tel" autoComplete="tel" />

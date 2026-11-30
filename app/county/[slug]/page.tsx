@@ -14,7 +14,7 @@ import {
   TYPICAL_NET_COST,
 } from "@/lib/grants";
 import { getDirectory, getInstallersForArea } from "@/lib/installers";
-import type { QuotePrefill } from "@/lib/quotes";
+import { toQuoteOptions, type QuotePrefill } from "@/lib/quotes";
 
 export const dynamicParams = false;
 
@@ -206,6 +206,7 @@ async function CountyPage({ params }: { params: Promise<{ slug: string }> }) {
         <div className="mt-5">
           <QuoteButton
             prefill={prefill}
+            installers={toQuoteOptions(installers)}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep"
           >
             Get 3 Free Local Quotes

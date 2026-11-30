@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   installersForPostcode,
   nationForPostcode,
@@ -11,7 +11,8 @@ import {
   type HomeAge,
   type ReadinessProperty,
 } from "@/lib/readiness";
-import type { QuotePrefill } from "@/lib/quotes";
+import { rememberQuoteContext } from "@/lib/quote-session";
+import { toQuoteOptions, type QuotePrefill } from "@/lib/quotes";
 import type { Installer } from "@/lib/types";
 import { QuoteButton } from "./QuoteModal";
 
@@ -120,6 +121,11 @@ export function ReadinessChecker({ installers }: { installers: Installer[] }) {
           ].join("\n"),
         }
       : null;
+  const prefillKey = JSON.stringify(prefill);
+  useEffect(() => {
+    if (!prefillKey || prefillKey === "null") return;
+    rememberQuoteContext(JSON.parse(prefillKey) as QuotePrefill);
+  }, [prefillKey]);
 
   return (
     <section id="heat-pump-ready" className="rounded-3xl border border-line bg-paper-2 p-4 shadow-[0_20px_50px_-36px_rgba(20,36,28,0.8)] sm:p-6">
@@ -218,11 +224,13 @@ export function ReadinessChecker({ installers }: { installers: Installer[] }) {
                           className="mt-1 h-4 w-4 accent-moss"
                           checked={checked}
                           onChange={() =>
-                            setSelected((current) =>
-                              current.includes(installer.slug)
-                                ? current.filter((slug) => slug !== installer.slug)
-                                : [...current, installer.slug],
-                            )
+                            setSelected((current) => {
+                              if (current.includes(installer.slug)) {
+                                return current.filter((slug) => slug !== installer.slug);
+                              }
+                              if (current.length >= 3) return current;
+                              return [...current, installer.slug];
+                            })
                           }
                         />
                         <span>
@@ -244,6 +252,7 @@ export function ReadinessChecker({ installers }: { installers: Installer[] }) {
 
           <QuoteButton
             prefill={prefill}
+            installers={toQuoteOptions(result.matches)}
             disabled={result.matches.length > 0 && chosen.length === 0}
             className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep disabled:cursor-not-allowed disabled:opacity-50"
           >

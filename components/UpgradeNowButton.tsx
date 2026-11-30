@@ -1,9 +1,12 @@
 import { featuredCheckoutUrl } from "@/lib/site";
 
-export function UpgradeNowButton({ className }: { className?: string }) {
+export function UpgradeNowButton({ className, slug }: { className?: string; slug?: string }) {
+  const href = slug
+    ? `${featuredCheckoutUrl}?client_reference_id=${encodeURIComponent(slug)}`
+    : featuredCheckoutUrl;
   return (
     <a
-      href={featuredCheckoutUrl}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       className={

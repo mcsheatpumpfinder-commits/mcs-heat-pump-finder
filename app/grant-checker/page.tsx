@@ -37,7 +37,7 @@ export default function GrantCheckerPage() {
             If you already know the country, this checker goes through the scheme rules in more detail.
           </p>
           <div className="mt-4">
-            <GrantChecker places={places} postcodes={postcodes} />
+            <GrantChecker places={places} postcodes={postcodes} installers={installers} />
           </div>
         </div>
 

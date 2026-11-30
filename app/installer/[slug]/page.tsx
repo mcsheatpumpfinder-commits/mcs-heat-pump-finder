@@ -6,9 +6,11 @@ import { Badges } from "@/components/Badges";
 import { InstallerBadge } from "@/components/InstallerBadge";
 import { InstallerCard } from "@/components/InstallerCard";
 import { ListingActions } from "@/components/ListingActions";
+import { ListingPitch } from "@/components/ListingPitch";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { installerPlaceLine, installerWebsite, phoneE164, slugify } from "@/lib/format";
 import { getDirectory, getInstaller, getRelatedInstallers } from "@/lib/installers";
+import type { Installer } from "@/lib/types";
 
 export const dynamicParams = false;
 
@@ -108,17 +110,6 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
               {installer.postcode ? `${place ? " · " : ""}${installer.postcode}` : ""}
             </p>
           ) : null}
-          {!featured ? (
-            <p className="mt-5">
-              <Link
-                href="/featured-placement"
-                className="inline-flex rounded-2xl border border-line bg-paper-2 px-4 py-3 text-sm leading-6 text-ink-soft hover:border-gold-line hover:text-ink"
-              >
-                Installer profile unclaimed — Upgrade to Featured (£39/mo) to display your direct
-                phone number, website link, and top-of-town placement →
-              </Link>
-            </p>
-          ) : null}
           <div className="mt-4">
             <Badges installer={installer} />
           </div>
@@ -199,7 +190,7 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
             ) : null}
           </dl>
           <div className="mt-5">
-            <ListingActions installer={installer} />
+            <ListingActions installer={installer} quoteInstallers={[installer, ...related]} />
           </div>
         </aside>
       </div>
@@ -220,21 +211,24 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
       </div>
 
       {!featured ? (
-        <section className="mt-8 flex flex-col gap-4 rounded-3xl border border-line bg-paper-2 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-serif text-2xl text-ink">Own this business?</h2>
-            <p className="mt-1 max-w-xl text-sm leading-6 text-ink-soft">
-              Claim {installer.name} and pin the listing to the top of local search for £39 a month.
-            </p>
-          </div>
-          <Link
-            href={`/featured-placement?installer=${installer.slug}`}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-gold px-5 text-sm font-semibold text-white hover:bg-moss-deep"
-          >
-            Claim this listing
-          </Link>
-        </section>
+        <ListingPitch
+          installer={installer}
+          town={installer.townNames[0] || installer.regions[0] || "your area"}
+          featuredInTown={featuredInPlace(installer)}
+        />
       ) : null}
     </div>
   );
+}
+
+function featuredInPlace(installer: Installer): number {
+  const directory = getDirectory();
+  const town = installer.townNames[0];
+  return directory.installers.filter((candidate) => {
+    if (!(candidate.isFeatured || candidate.featured)) return false;
+    if (town) return candidate.townNames.some((name) => slugify(name) === slugify(town));
+    const region = installer.regions[0];
+    if (!region) return false;
+    return candidate.regions.some((item) => slugify(item) === slugify(region));
+  }).length;
 }

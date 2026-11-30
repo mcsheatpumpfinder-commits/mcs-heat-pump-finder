@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FUELS,
   HOMES,
@@ -13,17 +13,22 @@ import {
   type TariffId,
 } from "@/lib/estimate";
 import { TYPICAL_GROSS_COST, TYPICAL_NET_COST } from "@/lib/grants";
-import type { QuotePrefill } from "@/lib/quotes";
+import { installersForQuotePicker } from "@/lib/nearby";
+import { rememberQuoteContext } from "@/lib/quote-session";
+import { toQuoteOptions, type QuotePrefill } from "@/lib/quotes";
 import type { SearchPlace, SearchPostcode } from "@/lib/search";
+import type { Installer } from "@/lib/types";
 import { PlaceSearch } from "./PlaceSearch";
 import { QuoteButton } from "./QuoteModal";
 
 export function CostCalculator({
   places,
   postcodes,
+  installers = [],
 }: {
   places: SearchPlace[];
   postcodes: SearchPostcode[];
+  installers?: Installer[];
 }) {
   const [homeId, setHomeId] = useState<HomeId | null>(null);
   const [fuelId, setFuelId] = useState<FuelId | null>(null);
@@ -48,6 +53,15 @@ export function CostCalculator({
         estimate: `Heat pump about ${formatMoney(result.heatPumpAnnual)} a year, current system about ${formatMoney(result.currentAnnual)} a year. Install ${result.grossLabel} gross, ${result.netLabel} after the grant.`,
       }
     : {};
+  const quoteInstallers = toQuoteOptions(
+    installersForQuotePicker(installers, { town: searchedTown, postcode: searchedPostcode }),
+  );
+
+  const prefillKey = JSON.stringify(prefill);
+  useEffect(() => {
+    const stored = JSON.parse(prefillKey) as QuotePrefill;
+    if (Object.values(stored).some((value) => value?.trim())) rememberQuoteContext(stored);
+  }, [prefillKey]);
 
   return (
     <div className="space-y-6">
@@ -148,6 +162,7 @@ export function CostCalculator({
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <QuoteButton
                 prefill={prefill}
+                installers={quoteInstallers}
                 className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep"
               />
               <a

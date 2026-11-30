@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AreaInstallerBrowser } from "@/components/AreaInstallerBrowser";
 import { FeaturedSpotPrompt } from "@/components/FeaturedSpotPrompt";
 import { HomeownerGuide } from "@/components/HomeownerGuide";
-import { InstallerCard } from "@/components/InstallerCard";
 import { LocationQuote } from "@/components/LocationQuote";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { getArea, getDirectory, getInstallersForArea, getParentCounty } from "@/lib/installers";
@@ -43,15 +43,20 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
   const { town } = await params;
   const area = getArea(town);
   if (!area) notFound();
+  const directory = getDirectory();
   const installers = getInstallersForArea(area);
   const county = getParentCounty(area);
+  const counties = directory.groups.map((group) => ({
+    name: group.region.name,
+    slug: group.region.slug,
+  }));
   const intro =
     area.kind === "region"
       ? `Installers who list ${area.name} as their region, or who name it in their coverage.`
       : `Installers based in ${area.name}, plus firms that say they work there.`;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-28 sm:px-6 sm:py-12">
       <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
@@ -75,7 +80,7 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
       </h1>
       <FeaturedSpotPrompt town={area.name} />
       <div className="mt-5">
-        <LocationQuote town={area.name} />
+        <LocationQuote town={area.name} installers={installers} />
       </div>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">{intro}</p>
       <p className="mt-3 text-sm font-semibold text-ink">
@@ -105,12 +110,12 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
           Estimate running cost
         </Link>
       </p>
-
-      <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {installers.map((installer) => (
-          <InstallerCard key={installer.slug} installer={installer} />
-        ))}
-      </div>
+      <AreaInstallerBrowser
+        installers={directory.installers}
+        scope={installers}
+        counties={counties}
+        placeName={area.name}
+      />
 
       <div className="mt-10">
         <HomeownerGuide place={area.name} />

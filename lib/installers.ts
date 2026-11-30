@@ -13,8 +13,27 @@ import {
   toTelHref,
   websiteHref,
 } from "./format";
+import postcodeGeo from "@/data/postcode-geo.json";
 import type { SearchPlace, SearchPostcode } from "./search";
 import type { Area, Directory, Installer, RegionGroup } from "./types";
+
+type GeoPoint = {
+  latitude?: number;
+  longitude?: number;
+};
+
+const GEO = postcodeGeo as Record<string, GeoPoint>;
+
+export const FEATURED_SPOTS_PER_TOWN = 2;
+
+function coordinatesFor(postcode: string): { latitude: number | null; longitude: number | null } {
+  const key = postcode.toUpperCase().replace(/\s+/g, "");
+  const hit = key ? GEO[key] : undefined;
+  if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") {
+    return { latitude: null, longitude: null };
+  }
+  return { latitude: hit.latitude, longitude: hit.longitude };
+}
 
 const DATA_DIR = path.join(process.cwd(), "data");
 
@@ -306,6 +325,7 @@ function buildInstallers(): Installer[] {
           .map((part) => part.trim())
           .filter((part) => part && !isMissing(part));
     const postcode = isMissing(postcodeRaw) ? "" : postcodeRaw.toUpperCase();
+    const coordinates = coordinatesFor(postcode);
     const phone = isMissing(phoneRaw) ? "" : phoneRaw;
     const email = !isMissing(emailRaw) && emailRaw.includes("@") ? emailRaw : "";
     const identity = `${name.toLowerCase()}|${postcode}|${phone}`;
@@ -327,6 +347,8 @@ function buildInstallers(): Installer[] {
       regions,
       regionLabel: regions.join(", "),
       postcode,
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
       phone: isFeatured ? phone : "",
       phoneHref: isFeatured && phone ? toTelHref(phone) : "",
       website: isFeatured ? websiteUrl : "",

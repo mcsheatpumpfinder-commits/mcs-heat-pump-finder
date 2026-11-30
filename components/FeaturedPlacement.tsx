@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { InstallerBadge } from "@/components/InstallerBadge";
+import { slugify } from "@/lib/format";
 import { featuredAnnualCheckoutUrl, featuredCheckoutUrl, listingsEmail } from "@/lib/site";
 
 type ListingName = {
@@ -29,12 +30,30 @@ const rateBadgeClass =
 export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
   const [businessName, setBusinessName] = useState("");
   const [slug, setSlug] = useState("");
+  const [town, setTown] = useState("");
 
   useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("installer")?.trim() ?? "";
+    const params = new URLSearchParams(window.location.search);
+    const installerParam = params.get("installer")?.trim() ?? "";
+    const companyParam = params.get("company")?.trim() ?? "";
+    const townParam = params.get("town")?.trim() ?? "";
+    if (townParam) setTown(townParam);
+    const requested = companyParam || installerParam;
     if (!requested) return;
-    const match = listings.find((listing) => listing.slug === requested);
-    if (!match) return;
+    const match = listings.find((listing) => {
+      const requestedSlug = slugify(requested);
+      return (
+        listing.slug === installerParam ||
+        listing.slug === companyParam ||
+        listing.slug === requestedSlug ||
+        listing.name.toLowerCase() === requested.toLowerCase() ||
+        slugify(listing.name) === requestedSlug
+      );
+    });
+    if (!match) {
+      setBusinessName(companyParam || requested);
+      return;
+    }
     setBusinessName(match.name);
     setSlug(match.slug);
   }, [listings]);
@@ -66,6 +85,7 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
       <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">
         Every MCS installer can stay in the directory for free. Featured placement pins the business
         to the top of its local results. The first 20 installers lock in the founding rate.
+        {businessName ? ` This page is ready for ${businessName}${town ? ` in ${town}` : ""}.` : ""}
       </p>
       <aside className="mt-6 max-w-3xl rounded-3xl border border-gold-line bg-gold-soft px-5 py-4 text-sm leading-6 text-ink">
         <p>

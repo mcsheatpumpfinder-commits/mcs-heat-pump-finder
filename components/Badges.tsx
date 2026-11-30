@@ -4,6 +4,7 @@ import type { Installer } from "@/lib/types";
 export function Badges({
   installer,
   showFeatured = true,
+  showMcs = true,
 }: {
   installer: Pick<
     Installer,
@@ -17,6 +18,7 @@ export function Badges({
     | "postcode"
   >;
   showFeatured?: boolean;
+  showMcs?: boolean;
 }) {
   const featured = installer.isFeatured || installer.featured;
   const grant = installerGrantBadge(installer);
@@ -28,9 +30,11 @@ export function Badges({
           Featured & Verified
         </li>
       ) : null}
-      <li className="rounded-full bg-moss-soft px-2.5 py-1 text-xs font-semibold text-moss-deep">
-        {installer.mcsCertified ? "MCS Certified" : "MCS not confirmed"}
-      </li>
+      {showMcs ? (
+        <li className="rounded-full bg-moss-soft px-2.5 py-1 text-xs font-semibold text-moss-deep">
+          {installer.mcsCertified ? "MCS Certified" : "MCS not confirmed"}
+        </li>
+      ) : null}
       <li
         className={
           grantIsOffer

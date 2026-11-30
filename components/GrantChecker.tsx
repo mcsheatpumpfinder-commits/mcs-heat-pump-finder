@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   buildGrantResult,
   type GrantAnswers,
@@ -9,8 +9,11 @@ import {
   type PropertyStatus,
   type PropertyType,
 } from "@/lib/grants";
-import type { QuotePrefill } from "@/lib/quotes";
+import { installersForQuotePicker } from "@/lib/nearby";
+import { rememberQuoteContext } from "@/lib/quote-session";
+import { toQuoteOptions, type QuotePrefill } from "@/lib/quotes";
 import type { SearchPlace, SearchPostcode } from "@/lib/search";
+import type { Installer } from "@/lib/types";
 import { PlaceSearch } from "./PlaceSearch";
 import { QuoteButton } from "./QuoteModal";
 
@@ -63,9 +66,11 @@ type Step = 0 | 1 | 2 | 3 | 4;
 export function GrantChecker({
   places,
   postcodes,
+  installers = [],
 }: {
   places: SearchPlace[];
   postcodes: SearchPostcode[];
+  installers?: Installer[];
 }) {
   const [step, setStep] = useState<Step>(0);
   const [nation, setNation] = useState<NationId | null>(null);
@@ -89,6 +94,15 @@ export function GrantChecker({
         postcode: searchedPostcode,
       }
     : {};
+  const quoteInstallers = toQuoteOptions(
+    installersForQuotePicker(installers, { town: searchedTown, postcode: searchedPostcode }),
+  );
+
+  const prefillKey = JSON.stringify(prefill);
+  useEffect(() => {
+    const stored = JSON.parse(prefillKey) as QuotePrefill;
+    if (Object.values(stored).some((value) => value?.trim())) rememberQuoteContext(stored);
+  }, [prefillKey]);
 
   function restart() {
     setStep(0);
@@ -261,6 +275,7 @@ export function GrantChecker({
             <div className="mt-4">
               <QuoteButton
                 prefill={prefill}
+                installers={quoteInstallers}
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep"
               />
             </div>

@@ -1,4 +1,5 @@
 import { normalizePlaceName } from "./format";
+import type { Installer } from "./types";
 
 export type QuotePrefill = {
   company?: string;
@@ -60,6 +61,29 @@ export function readQuotePrefill(params: URLSearchParams, town: string): QuotePr
     tariff: read("tariff"),
     estimate: read("estimate"),
   };
+}
+
+export type QuoteInstallerOption = {
+  slug: string;
+  name: string;
+  place: string;
+};
+
+export function toQuoteOptions(
+  installers: Pick<Installer, "slug" | "name" | "town" | "regionLabel" | "postcode">[],
+): QuoteInstallerOption[] {
+  const seen = new Set<string>();
+  const options: QuoteInstallerOption[] = [];
+  for (const installer of installers) {
+    if (seen.has(installer.slug)) continue;
+    seen.add(installer.slug);
+    const place = [normalizePlaceName(installer.town) || installer.regionLabel.trim(), installer.postcode]
+      .filter(Boolean)
+      .join(" · ");
+    options.push({ slug: installer.slug, name: installer.name, place });
+    if (options.length >= 12) break;
+  }
+  return options;
 }
 
 export function installerQuotePrefill(installer: {

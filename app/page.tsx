@@ -7,7 +7,14 @@ export default function HomePage() {
 
   return (
     <>
-      <DirectoryBrowser installers={directory.installers} stats={directory.stats} />
+      <DirectoryBrowser
+        installers={directory.installers}
+        stats={directory.stats}
+        counties={directory.groups.map((group) => ({
+          name: group.region.name,
+          slug: group.region.slug,
+        }))}
+      />
       <AreaIndex groups={directory.groups} otherAreas={directory.otherAreas} />
     </>
   );

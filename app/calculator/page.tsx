@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CostCalculator } from "@/components/CostCalculator";
 import { estimateRunningCost, formatMoney } from "@/lib/estimate";
 import { TYPICAL_GROSS_COST, TYPICAL_NET_COST } from "@/lib/grants";
-import { getSearchCatalog } from "@/lib/installers";
+import { getDirectory, getSearchCatalog } from "@/lib/installers";
 
 export const metadata: Metadata = {
   title: "Heat Pump Running Cost and Size Calculator",
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 
 export default function CalculatorPage() {
   const { places, postcodes } = getSearchCatalog();
+  const { installers } = getDirectory();
   const example = estimateRunningCost("semi", "gas", "svt");
   const exampleSmart = estimateRunningCost("semi", "gas", "smart");
 
@@ -31,7 +32,7 @@ export default function CalculatorPage() {
           with the current boiler.
         </p>
         <div className="mt-8">
-          <CostCalculator places={places} postcodes={postcodes} />
+          <CostCalculator places={places} postcodes={postcodes} installers={installers} />
         </div>
 
         <section className="mt-12 space-y-4 text-base leading-7 text-ink-soft">
