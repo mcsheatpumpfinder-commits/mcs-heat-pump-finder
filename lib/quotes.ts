@@ -1,4 +1,7 @@
+import { normalizePlaceName } from "./format";
+
 export type QuotePrefill = {
+  company?: string;
   town?: string;
   postcode?: string;
   property?: string;
@@ -59,8 +62,21 @@ export function readQuotePrefill(params: URLSearchParams, town: string): QuotePr
   };
 }
 
+export function installerQuotePrefill(installer: {
+  name: string;
+  town: string;
+  regionLabel: string;
+}): QuotePrefill {
+  const town = normalizePlaceName(installer.town) || installer.regionLabel.trim();
+  return {
+    company: installer.name,
+    town: town || undefined,
+  };
+}
+
 export function quoteDetailRows(prefill: QuotePrefill): { label: string; value: string }[] {
   const rows: { label: string; value: string | undefined }[] = [
+    { label: "Installer", value: prefill.company },
     { label: "Town", value: prefill.town },
     { label: "Postcode", value: prefill.postcode },
     { label: "Country", value: prefill.nation },
@@ -74,7 +90,13 @@ export function quoteDetailRows(prefill: QuotePrefill): { label: string; value: 
     { label: "Estimate", value: prefill.estimate },
     { label: "Home age", value: prefill.homeAge },
     { label: "Readiness", value: prefill.readiness },
-    { label: "Installers", value: prefill.selectedInstallers },
+    {
+      label: "Installers",
+      value:
+        prefill.selectedInstallers && prefill.selectedInstallers !== prefill.company
+          ? prefill.selectedInstallers
+          : undefined,
+    },
   ];
   return rows.filter((row): row is { label: string; value: string } => Boolean(row.value));
 }

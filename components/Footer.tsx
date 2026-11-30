@@ -4,7 +4,7 @@ import { homeownerEmail, listingsEmail, siteName } from "@/lib/site";
 export function Footer() {
   return (
     <footer className="relative z-40 border-t border-white/10 bg-moss-deep text-white">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr]">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-10 pb-24 sm:px-6 sm:pb-10 md:grid-cols-[1.4fr_1fr]">
         <div>
           <p className="font-serif text-2xl">{siteName}</p>
           <p className="mt-3 max-w-xl text-sm leading-6 text-white/80">

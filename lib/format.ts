@@ -19,10 +19,37 @@ export function isMissing(value: string): boolean {
   const normalised = value.trim().toLowerCase();
   return (
     !normalised ||
-    ["n/a", "na", "none", "-", "not listed", "not available", "unknown", "null"].includes(
-      normalised,
-    )
+    [
+      "n/a",
+      "na",
+      "none",
+      "-",
+      "not listed",
+      "area not listed",
+      "not available",
+      "unknown",
+      "null",
+    ].includes(normalised)
   );
+}
+
+/**
+ * Collapse location labels so duplicate town pages are not created.
+ * "Bournemouth area" → "Bournemouth". "Kilsyth, Glasgow" → "Kilsyth".
+ */
+export function normalizePlaceName(value: string): string {
+  let trimmed = value.trim().replace(/\s+/g, " ");
+  const comma = trimmed.indexOf(",");
+  if (comma !== -1) trimmed = trimmed.slice(0, comma).trim();
+  trimmed = trimmed.replace(/\s+area$/i, "").trim();
+  if (!trimmed || isMissing(trimmed)) return "";
+  return trimmed;
+}
+
+export function installerPlaceLine(installer: { town: string; regionLabel: string }): string {
+  const town = normalizePlaceName(installer.town);
+  const region = isMissing(installer.regionLabel) ? "" : installer.regionLabel.trim();
+  return [town, region].filter(Boolean).join(" · ");
 }
 
 export function toTelHref(phone: string): string {

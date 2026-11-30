@@ -1,23 +1,27 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useState, type ReactNode } from "react";
-import { homeownerEmail, listingsEmail } from "@/lib/site";
+import { installerQuotePrefill } from "@/lib/quotes";
+import { listingsEmail } from "@/lib/site";
 import type { Installer } from "@/lib/types";
 import { submitWeb3Form } from "@/lib/web3forms";
 import { Modal } from "./Modal";
+import { QuoteButton } from "./QuoteModal";
 import { UpgradeNowButton } from "./UpgradeNowButton";
 
 const fieldClass =
   "mt-1 w-full rounded-2xl border border-line bg-white px-3 py-3 text-base text-ink outline-none focus:border-moss focus:ring-2 focus:ring-moss/20";
 
 export function ListingActions({ installer }: { installer: Installer }) {
-  const [open, setOpen] = useState<"quote" | "claim" | null>(null);
-  const [quoteStatus, setQuoteStatus] = useState<FormStatus>("idle");
+  const [open, setOpen] = useState<"claim" | null>(null);
   const [claimStatus, setClaimStatus] = useState<FormStatus>("idle");
-  const [quoteError, setQuoteError] = useState("");
   const [claimError, setClaimError] = useState("");
   const close = useCallback(() => setOpen(null), []);
   const place = installer.town || installer.regionLabel || "Not listed";
+  const featured = installer.isFeatured || installer.featured;
+  const quotePrefill = installerQuotePrefill(installer);
+  const quoteClass =
+    "inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-copper px-4 text-sm font-semibold text-white hover:bg-copper-deep";
 
   useLayoutEffect(() => {
     return () => setOpen(null);
@@ -26,13 +30,9 @@ export function ListingActions({ installer }: { installer: Installer }) {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => setOpen("quote")}
-          className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-copper px-4 text-sm font-semibold text-white hover:bg-copper-deep"
-        >
-          Request a Free Quote
-        </button>
+        <QuoteButton prefill={quotePrefill} className={quoteClass}>
+          Get Free Quote
+        </QuoteButton>
         <button
           type="button"
           onClick={() => setOpen("claim")}
@@ -44,115 +44,22 @@ export function ListingActions({ installer }: { installer: Installer }) {
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 p-3 backdrop-blur sm:hidden">
         <div className="mx-auto flex max-w-6xl gap-2">
-          {installer.phoneHref ? (
+          {featured && installer.phoneHref ? (
             <a
               href={installer.phoneHref}
               className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-moss bg-white text-sm font-semibold text-moss-deep"
             >
-              Call
+              Call {installer.phone}
             </a>
           ) : null}
-          <button
-            type="button"
-            onClick={() => setOpen("quote")}
-            className="inline-flex min-h-12 flex-[1.4] items-center justify-center rounded-full bg-copper text-sm font-semibold text-white"
+          <QuoteButton
+            prefill={quotePrefill}
+            className="inline-flex min-h-12 flex-[1.4] items-center justify-center rounded-full bg-copper px-4 text-sm font-semibold text-white"
           >
-            Request a Free Quote
-          </button>
+            Get Free Quote
+          </QuoteButton>
         </div>
       </div>
-
-      {open === "quote" ? (
-        <Modal title={`Request a free quote from ${installer.name}`} onClose={close}>
-          {quoteStatus === "sent" ? (
-            <Confirmation
-              title="Your quote request has been sent."
-              body={`Thanks. The request for ${installer.name} in ${place} is in our inbox, and we can reply to the email address you entered.`}
-            />
-          ) : (
-            <form
-              className="space-y-3"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                const form = event.currentTarget;
-                const data = new FormData(form);
-                const name = value(data, "name");
-                const email = value(data, "email");
-                const phone = value(data, "phone");
-                const postcode = value(data, "postcode");
-                const property = value(data, "home");
-                const notes = value(data, "notes");
-                setQuoteError("");
-                setQuoteStatus("sending");
-                try {
-                  await submitWeb3Form({
-                    subject: `Free quote request: ${installer.name} (${postcode})`,
-                    from_name: name,
-                    name,
-                    email,
-                    phone,
-                    postcode,
-                    property_type: property,
-                    installer: installer.name,
-                    town: place,
-                    page: window.location.href,
-                    notes: notes || "None",
-                    message: [
-                      `${name} requested a free air source heat pump quote.`,
-                      `Installer: ${installer.name}`,
-                      `Town: ${place}`,
-                      `Postcode: ${postcode}`,
-                      `Property: ${property}`,
-                      `Phone: ${phone}`,
-                      `Email: ${email}`,
-                      `Page: ${window.location.href}`,
-                      `Notes: ${notes || "None"}`,
-                    ].join("\n"),
-                  });
-                  setQuoteStatus("sent");
-                } catch (error) {
-                  setQuoteStatus("idle");
-                  setQuoteError(
-                    error instanceof Error
-                      ? error.message
-                      : `The request could not be sent. Email ${homeownerEmail} instead.`,
-                  );
-                }
-              }}
-            >
-              <p className="text-sm leading-6 text-ink-soft">
-                Tell us about the property. This sends your details straight to our inbox for{" "}
-                {installer.name}.
-              </p>
-              <Field label="Your name" name="name" autoComplete="name" />
-              <Field label="Email" name="email" type="email" autoComplete="email" />
-              <Field label="Phone" name="phone" type="tel" autoComplete="tel" />
-              <Field label="Postcode" name="postcode" autoComplete="postal-code" />
-              <label className="block text-sm font-semibold text-ink">
-                Property
-                <select name="home" className={fieldClass} defaultValue="House">
-                  <option>House</option>
-                  <option>Bungalow</option>
-                  <option>Flat</option>
-                  <option>Other</option>
-                </select>
-              </label>
-              <label className="block text-sm font-semibold text-ink">
-                Anything they should know
-                <textarea name="notes" rows={4} className={fieldClass} />
-              </label>
-              {quoteError ? <p className="text-sm font-semibold text-copper">{quoteError}</p> : null}
-              <button
-                type="submit"
-                disabled={quoteStatus === "sending"}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-copper text-sm font-semibold text-white hover:bg-copper-deep disabled:opacity-60"
-              >
-                {quoteStatus === "sending" ? "Sending…" : "Send quote request"}
-              </button>
-            </form>
-          )}
-        </Modal>
-      ) : null}
 
       {open === "claim" ? (
         <Modal title="Claim or upgrade this listing" onClose={close}>

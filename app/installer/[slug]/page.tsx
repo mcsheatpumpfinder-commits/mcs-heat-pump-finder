@@ -7,7 +7,7 @@ import { InstallerBadge } from "@/components/InstallerBadge";
 import { InstallerCard } from "@/components/InstallerCard";
 import { ListingActions } from "@/components/ListingActions";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { installerWebsite, phoneE164, slugify, websiteLabel } from "@/lib/format";
+import { installerPlaceLine, installerWebsite, phoneE164, slugify } from "@/lib/format";
 import { getDirectory, getInstaller, getRelatedInstallers } from "@/lib/installers";
 
 export const dynamicParams = false;
@@ -48,21 +48,22 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
   const installer = getInstaller(slug);
   if (!installer) notFound();
   const related = getRelatedInstallers(installer);
-  const place = installer.town || "Area not listed";
+  const place = installerPlaceLine(installer);
+  const featured = installer.isFeatured || installer.featured;
   const crumb = installer.townNames[0]
     ? { href: `/location/${slugify(installer.townNames[0])}`, label: installer.townNames[0] }
     : installer.regions[0]
       ? { href: `/location/${slugify(installer.regions[0])}`, label: installer.regions[0] }
       : null;
-  const websiteUrl = installerWebsite(installer);
+  const websiteUrl = featured ? installerWebsite(installer) : "";
   const schema = {
     "@context": "https://schema.org",
     "@type": "HVACBusiness",
     name: installer.name,
     description: installer.summary || undefined,
-    telephone: installer.phone ? phoneE164(installer.phone) : undefined,
-    email: installer.email || undefined,
-    url: installer.isFeatured ? websiteUrl || undefined : undefined,
+    telephone: featured && installer.phone ? phoneE164(installer.phone) : undefined,
+    email: featured && installer.email ? installer.email : undefined,
+    url: featured && websiteUrl ? websiteUrl : undefined,
     identifier: installer.mcsCertificateNumber || undefined,
     address: {
       "@type": "PostalAddress",
@@ -101,11 +102,23 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.8fr)]">
         <div>
           <h1 className="font-serif text-4xl leading-tight text-ink sm:text-5xl">{installer.name}</h1>
-          <p className="mt-3 text-lg text-ink-soft">
-            {place}
-            {installer.regionLabel ? ` · ${installer.regionLabel}` : ""}
-            {installer.postcode ? ` · ${installer.postcode}` : ""}
-          </p>
+          {place || installer.postcode ? (
+            <p className="mt-3 text-lg text-ink-soft">
+              {place}
+              {installer.postcode ? `${place ? " · " : ""}${installer.postcode}` : ""}
+            </p>
+          ) : null}
+          {!featured ? (
+            <p className="mt-5">
+              <Link
+                href="/featured-placement"
+                className="inline-flex rounded-2xl border border-line bg-paper-2 px-4 py-3 text-sm leading-6 text-ink-soft hover:border-gold-line hover:text-ink"
+              >
+                Installer profile unclaimed — Upgrade to Featured (£39/mo) to display your direct
+                phone number, website link, and top-of-town placement →
+              </Link>
+            </p>
+          ) : null}
           <div className="mt-4">
             <Badges installer={installer} />
           </div>
@@ -136,17 +149,20 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
         <aside className="h-fit rounded-3xl border border-line bg-paper-2 p-5 lg:sticky lg:top-24">
           <h2 className="font-serif text-2xl text-ink">Contact</h2>
           <dl className="mt-4 space-y-3 text-sm">
-            {installer.phoneHref ? (
+            {featured && installer.phoneHref ? (
               <div>
                 <dt className="font-semibold text-ink-soft">Phone</dt>
-                <dd>
-                  <a href={installer.phoneHref} className="text-lg font-semibold text-moss-deep hover:underline">
-                    {installer.phone}
+                <dd className="mt-1">
+                  <a
+                    href={installer.phoneHref}
+                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-moss px-4 text-sm font-semibold text-white hover:bg-moss-deep"
+                  >
+                    Call {installer.phone}
                   </a>
                 </dd>
               </div>
             ) : null}
-            {installer.email ? (
+            {featured && installer.email ? (
               <div>
                 <dt className="font-semibold text-ink-soft">Email</dt>
                 <dd>
@@ -156,17 +172,17 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
                 </dd>
               </div>
             ) : null}
-            {installer.isFeatured && websiteUrl ? (
+            {featured && websiteUrl ? (
               <div>
                 <dt className="font-semibold text-ink-soft">Website</dt>
-                <dd>
+                <dd className="mt-1">
                   <a
                     href={websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-moss-deep hover:underline"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full border border-gold-line bg-gold px-4 text-sm font-semibold text-white hover:bg-moss-deep"
                   >
-                    {websiteLabel(websiteUrl)}
+                    Visit Website
                   </a>
                 </dd>
               </div>
@@ -203,20 +219,22 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
         <InstallerBadge />
       </div>
 
-      <section className="mt-8 flex flex-col gap-4 rounded-3xl border border-line bg-paper-2 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-serif text-2xl text-ink">Own this business?</h2>
-          <p className="mt-1 max-w-xl text-sm leading-6 text-ink-soft">
-            Claim {installer.name} and pin the listing to the top of local search for £39 a month.
-          </p>
-        </div>
-        <Link
-          href={`/featured-placement?installer=${installer.slug}`}
-          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-gold px-5 text-sm font-semibold text-white hover:bg-moss-deep"
-        >
-          Claim this listing
-        </Link>
-      </section>
+      {!featured ? (
+        <section className="mt-8 flex flex-col gap-4 rounded-3xl border border-line bg-paper-2 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-serif text-2xl text-ink">Own this business?</h2>
+            <p className="mt-1 max-w-xl text-sm leading-6 text-ink-soft">
+              Claim {installer.name} and pin the listing to the top of local search for £39 a month.
+            </p>
+          </div>
+          <Link
+            href={`/featured-placement?installer=${installer.slug}`}
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-gold px-5 text-sm font-semibold text-white hover:bg-moss-deep"
+          >
+            Claim this listing
+          </Link>
+        </section>
+      ) : null}
     </div>
   );
 }

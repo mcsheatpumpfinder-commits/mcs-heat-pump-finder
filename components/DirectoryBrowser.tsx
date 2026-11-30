@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { filterInstallers } from "@/lib/format";
+import type { QuotePrefill } from "@/lib/quotes";
 import type { DirectoryStats, Installer } from "@/lib/types";
 import { InstallerCard } from "./InstallerCard";
+import { QuoteButton } from "./QuoteModal";
 
 export function DirectoryBrowser({
   installers,
@@ -21,6 +23,7 @@ export function DirectoryBrowser({
     [installers, query, mcsOnly, busOnly],
   );
   const filtersActive = query.trim().length > 0 || mcsOnly || busOnly;
+  const quotePrefill = useMemo(() => quotePrefillFromQuery(query), [query]);
 
   return (
     <section className="hero-wash">
@@ -29,7 +32,7 @@ export function DirectoryBrowser({
           Town, postcode and company search
         </p>
         <h1 className="mt-3 max-w-4xl font-serif text-4xl leading-[1.05] text-ink sm:text-6xl">
-          Find Verified MCS Air Source Heat Pump Installers in the UK
+          Find Verified MCS Heat Pump Installers in the UK
         </h1>
         <div className="mt-5 h-1 w-16 rounded-full bg-copper" />
         <p className="mt-5 max-w-2xl text-lg leading-8 text-ink-soft">
@@ -61,6 +64,12 @@ export function DirectoryBrowser({
               enterKeyHint="search"
               className="min-h-12 w-full rounded-2xl border border-line bg-white px-4 text-base text-ink outline-none placeholder:text-ink-soft/70 focus:border-moss focus:ring-2 focus:ring-moss/20"
             />
+            <QuoteButton
+              prefill={quotePrefill}
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-copper px-5 text-base font-semibold text-white hover:bg-copper-deep"
+            >
+              Get 3 Free Local Quotes
+            </QuoteButton>
             <button
               type="submit"
               className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-moss px-5 text-base font-semibold text-white hover:bg-moss-deep"
@@ -135,8 +144,23 @@ export function DirectoryBrowser({
           </div>
         )}
       </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/95 p-3 shadow-[0_-12px_30px_-24px_rgba(20,36,28,0.8)] backdrop-blur sm:hidden">
+        <QuoteButton
+          prefill={quotePrefill}
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-copper px-4 text-base font-semibold text-white hover:bg-copper-deep"
+        >
+          Get 3 Free Local Quotes
+        </QuoteButton>
+      </div>
     </section>
   );
+}
+
+function quotePrefillFromQuery(query: string): QuotePrefill {
+  const trimmed = query.trim();
+  if (!trimmed) return {};
+  if (/\d/.test(trimmed)) return { postcode: trimmed.toUpperCase() };
+  return { town: trimmed };
 }
 
 const trustPoints = [

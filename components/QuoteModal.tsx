@@ -35,6 +35,7 @@ export function QuoteModal({
       : propertyOptions;
   const propertyDefault = prefill.property ?? "House";
   const place = prefill.town || prefill.postcode || "your area";
+  const company = prefill.company?.trim() || "";
 
   return (
     <Modal title="Get Free Quotes from MCS Installers" onClose={onClose}>
@@ -42,8 +43,8 @@ export function QuoteModal({
         <div className="space-y-3 rounded-2xl bg-moss-soft px-4 py-5">
           <p className="font-serif text-2xl text-moss-deep">Your quote request has been sent.</p>
           <p className="text-sm leading-6 text-ink">
-            Thanks. The request for {place} is in our inbox, and we can reply to the email address
-            you entered.
+            Thanks. The request for {company ? `${company} in ${place}` : place} is in our inbox,
+            and we can reply to the email address you entered.
           </p>
         </div>
       ) : (
@@ -63,13 +64,17 @@ export function QuoteModal({
             setStatus("sending");
             try {
               await submitWeb3Form({
-                subject: `Free quote request: ${place} (${postcode || "no postcode"})`,
+                subject: company
+                  ? `Free quote request: ${company} (${place})`
+                  : `Free quote request: ${place} (${postcode || "no postcode"})`,
                 from_name: name,
                 name,
                 email,
                 phone,
                 postcode,
                 property_type: property,
+                company: company || "Not given",
+                installer: company || "Not given",
                 town: prefill.town || "Not given",
                 heating: prefill.heating || "Not given",
                 nation: prefill.nation || "Not given",
@@ -86,6 +91,7 @@ export function QuoteModal({
                 notes: notes || "None",
                 message: [
                   `${name} asked for free quotes from MCS heat pump installers.`,
+                  `Installer: ${company || "Not given"}`,
                   `Town: ${prefill.town || "Not given"}`,
                   `Postcode: ${postcode}`,
                   `Country: ${prefill.nation || "Not given"}`,
@@ -118,8 +124,9 @@ export function QuoteModal({
           }}
         >
           <p className="text-sm leading-6 text-ink-soft">
-            Tell us about the property. This sends your details to our inbox so we can help you get
-            quotes from MCS installers covering {place}.
+            {company
+              ? `Tell us about the property. This sends your details to our inbox for ${company}${prefill.town ? ` in ${prefill.town}` : ""}.`
+              : `Tell us about the property. This sends your details to our inbox so we can help you get quotes from MCS installers covering ${place}.`}
           </p>
           {details.length > 0 ? (
             <dl className="grid gap-2 rounded-2xl bg-moss-soft px-4 py-3 text-sm sm:grid-cols-2">

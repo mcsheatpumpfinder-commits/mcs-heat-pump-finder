@@ -12,14 +12,14 @@ type ListingName = {
 const freePoints = [
   "Listed in town, county and search results",
   "Shown in standard position, below Featured Partners",
-  "Phone number and profile stay visible",
-  "Website link stays hidden",
+  "Phone number, email and website stay hidden",
+  "Homeowners request a quote through the directory",
 ];
 
 const featuredPoints = [
-  "Pinned above free listings in search and on location pages",
-  "Featured · Verified MCS badge on the card",
-  "Direct link to your website",
+  "Pinned above free listings in town, county and search results",
+  "Featured & Verified badge on the card",
+  "Direct phone number and website link",
   "£39 a month, cancel any time in Stripe",
 ];
 
@@ -91,7 +91,7 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
         </article>
 
         <article className="flex flex-col rounded-3xl border-2 border-gold-line bg-gradient-to-b from-gold-soft/80 to-moss-soft/50 p-6 ring-1 ring-moss/30">
-          <p className="text-sm font-bold tracking-wide text-gold uppercase">Featured · Verified MCS</p>
+          <p className="text-sm font-bold tracking-wide text-gold uppercase">Featured & Verified</p>
           <h2 className="mt-2 font-serif text-3xl text-ink">Featured Partner</h2>
           <p className="mt-3 font-serif text-4xl text-ink">
             £39<span className="text-xl text-ink-soft">/month</span>

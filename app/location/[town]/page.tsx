@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FeaturedSpotPrompt } from "@/components/FeaturedSpotPrompt";
 import { HomeownerGuide } from "@/components/HomeownerGuide";
 import { InstallerCard } from "@/components/InstallerCard";
 import { LocationQuote } from "@/components/LocationQuote";
@@ -72,6 +73,10 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
       <h1 className="mt-6 max-w-4xl font-serif text-4xl leading-tight text-ink sm:text-5xl">
         Air source heat pump installers in {area.name}
       </h1>
+      <FeaturedSpotPrompt town={area.name} />
+      <div className="mt-5">
+        <LocationQuote town={area.name} />
+      </div>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">{intro}</p>
       <p className="mt-3 text-sm font-semibold text-ink">
         {installers.length === 1 ? "1 installer" : `${installers.length} installers`}
@@ -95,12 +100,11 @@ async function LocationPage({ params }: { params: Promise<{ town: string }> }) {
       >
         Check £7,500 Grant Eligibility →
       </Link>
-      <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <LocationQuote town={area.name} />
+      <p className="mt-4">
         <Link href="/calculator" className="text-sm font-semibold text-moss-deep hover:underline">
           Estimate running cost
         </Link>
-      </div>
+      </p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {installers.map((installer) => (

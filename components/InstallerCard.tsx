@@ -1,14 +1,18 @@
 import Link from "next/link";
-import { initials, installerWebsite, websiteLabel } from "@/lib/format";
+import { initials, installerPlaceLine, installerWebsite } from "@/lib/format";
+import { installerQuotePrefill } from "@/lib/quotes";
 import type { Installer } from "@/lib/types";
 import { Badges } from "./Badges";
+import { QuoteButton } from "./QuoteModal";
+
+const quoteClass =
+  "inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white shadow-[0_10px_24px_-16px_rgba(196,98,45,0.95)] hover:bg-copper-deep";
 
 export function InstallerCard({ installer }: { installer: Installer }) {
-  const place = [installer.town || "Area not listed", installer.regionLabel]
-    .filter(Boolean)
-    .join(" · ");
-  const featured = installer.isFeatured;
-  const websiteUrl = installerWebsite(installer);
+  const place = installerPlaceLine(installer);
+  const featured = installer.isFeatured || installer.featured;
+  const websiteUrl = featured ? installerWebsite(installer) : "";
+  const quotePrefill = installerQuotePrefill(installer);
 
   return (
     <article
@@ -19,8 +23,8 @@ export function InstallerCard({ installer }: { installer: Installer }) {
       }
     >
       {featured ? (
-        <p className="mb-4 inline-flex w-fit items-center rounded-full border border-gold-line bg-moss-deep px-3 py-1 text-xs font-bold tracking-wide text-gold-soft uppercase">
-          {installer.mcsCertified ? "Featured · Verified MCS" : "Featured Partner"}
+        <p className="mb-4 inline-flex w-fit items-center rounded-full border border-gold-line bg-gold-soft px-3 py-1 text-xs font-bold tracking-wide text-gold uppercase">
+          Featured & Verified
         </p>
       ) : null}
       <div className="flex items-start gap-3">
@@ -36,7 +40,7 @@ export function InstallerCard({ installer }: { installer: Installer }) {
               {installer.name}
             </Link>
           </h3>
-          <p className="mt-1 text-sm text-ink-soft">{place}</p>
+          {place ? <p className="mt-1 text-sm text-ink-soft">{place}</p> : null}
           {installer.postcode ? (
             <p className="mt-1 text-sm font-semibold tracking-wide text-ink">{installer.postcode}</p>
           ) : null}
@@ -49,7 +53,7 @@ export function InstallerCard({ installer }: { installer: Installer }) {
         <p className="mt-4 line-clamp-4 text-sm leading-6 text-ink-soft">{installer.summary}</p>
       ) : null}
       <div className="mt-5 flex flex-wrap gap-2">
-        {installer.phoneHref ? (
+        {featured && installer.phoneHref ? (
           <a
             href={installer.phoneHref}
             className="inline-flex min-h-11 items-center justify-center rounded-full bg-moss px-4 text-sm font-semibold text-white hover:bg-moss-deep"
@@ -64,9 +68,12 @@ export function InstallerCard({ installer }: { installer: Installer }) {
             rel="noopener noreferrer"
             className="inline-flex min-h-11 max-w-full items-center justify-center rounded-full border border-gold-line bg-gold px-4 text-sm font-semibold text-white hover:bg-moss-deep"
           >
-            {websiteLabel(websiteUrl)}
+            Visit Website
           </a>
         ) : null}
+        <QuoteButton prefill={quotePrefill} className={quoteClass}>
+          Get Free Quote
+        </QuoteButton>
         <Link
           href={`/installer/${installer.slug}`}
           className="inline-flex min-h-11 items-center justify-center rounded-full border border-moss/30 px-4 text-sm font-semibold text-moss-deep hover:bg-moss-soft"

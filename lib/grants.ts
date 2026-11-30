@@ -1,3 +1,5 @@
+import { slugify } from "./format";
+
 export type NationId = "england" | "wales" | "scotland" | "northern-ireland";
 export type PropertyType =
   | "Detached"
@@ -108,6 +110,54 @@ const WELSH_SLUGS = new Set([
   "vale-of-glamorgan",
   "wrexham",
 ]);
+
+const SCOTTISH_POSTCODE_AREAS = new Set([
+  "AB",
+  "DD",
+  "DG",
+  "EH",
+  "FK",
+  "G",
+  "HS",
+  "IV",
+  "KA",
+  "KW",
+  "KY",
+  "ML",
+  "PA",
+  "PH",
+  "TD",
+  "ZE",
+]);
+
+export function postcodeArea(postcode: string): string {
+  const match = postcode.trim().toUpperCase().match(/^([A-Z]{1,2})(?=\d)/);
+  return match?.[1] ?? "";
+}
+
+export function isScottishInstaller(installer: {
+  regions?: string[];
+  regionLabel?: string;
+  postcode?: string;
+}): boolean {
+  if (SCOTTISH_POSTCODE_AREAS.has(postcodeArea(installer.postcode ?? ""))) return true;
+  const places = [...(installer.regions ?? []), installer.regionLabel ?? ""];
+  return places.some((place) => SCOTTISH_SLUGS.has(slugify(place)) || /\bscotland\b/i.test(place));
+}
+
+export function installerGrantBadge(installer: {
+  offersBusGrant: boolean;
+  busGrantRegistered: boolean;
+  regions?: string[];
+  regionLabel?: string;
+  postcode?: string;
+}): string {
+  const scotland = isScottishInstaller(installer);
+  if (installer.offersBusGrant && !scotland) return "Offers £7,500 BUS grant";
+  if (scotland) return "Home Energy Scotland Eligible";
+  if (installer.busGrantRegistered) return "BUS grant registered";
+  return "Ofgem MCS Registered";
+}
 
 export function nationForCounty(slug: string, name: string): "england" | "wales" | "scotland" {
   if (SCOTTISH_SLUGS.has(slug) || /\bscotland\b/i.test(name)) return "scotland";

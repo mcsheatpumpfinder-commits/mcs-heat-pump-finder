@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InstallerCard } from "@/components/InstallerCard";
+import { LocationQuote } from "@/components/LocationQuote";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { QuoteButton } from "@/components/QuoteModal";
 import {
@@ -141,6 +142,9 @@ async function CountyPage({ params }: { params: Promise<{ slug: string }> }) {
           ? ` Jump to ${townNames.slice(0, 4).join(", ")}${townNames.length > 4 ? " and the other towns below" : ""}.`
           : ""}
       </p>
+      <div className="mt-5">
+        <LocationQuote town={region.name} prefill={prefill} />
+      </div>
       <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
         <Link href="/grant-checker" className="text-moss-deep hover:underline">
           Check the grant
@@ -203,7 +207,9 @@ async function CountyPage({ params }: { params: Promise<{ slug: string }> }) {
           <QuoteButton
             prefill={prefill}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep"
-          />
+          >
+            Get 3 Free Local Quotes
+          </QuoteButton>
         </div>
       </section>
     </div>

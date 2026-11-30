@@ -6,6 +6,7 @@ import {
   compareInstallers,
   isMissing,
   isYes,
+  normalizePlaceName,
   placeAliases,
   slugify,
   textMentionsPlace,
@@ -179,19 +180,26 @@ function readCsvRows(): { row: Record<string, string>; sourceFile: string }[] {
 function splitTown(raw: string): { display: string; names: string[] } {
   if (isMissing(raw)) return { display: "", names: [] };
   const parenthetical = raw.match(/^([^()]+?)\s*\(([^()]+)\)$/);
-  if (parenthetical) {
-    const city = parenthetical[1].trim();
-    const locality = parenthetical[2].trim();
-    return { display: `${locality}, ${city}`, names: [locality, city] };
-  }
-  if (raw.includes(",")) {
-    const names = raw
-      .split(",")
-      .map((part) => part.trim())
-      .filter((part) => part && !isMissing(part));
-    return { display: names.join(", "), names };
-  }
-  return { display: raw.trim(), names: [raw.trim()] };
+  const parts = parenthetical
+    ? [parenthetical[2], parenthetical[1]]
+    : raw.includes(",")
+      ? raw.split(",")
+      : [raw];
+  const names = [
+    ...new Set(parts.map((part) => normalizePlaceName(part)).filter((part) => part && !isMissing(part))),
+  ];
+  return { display: names.join(", "), names };
+}
+
+function redactFreeListingCopy(summary: string): string {
+  return summary
+    .replace(/\s*\((?:\+44[\s-]?|0)[\d\s()-]{8,}\d\)/g, "")
+    .replace(/(?:\+44[\s-]?|0)\d[\d\s()-]{8,}\d/g, "")
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;])/g, "$1")
+    .trim();
 }
 
 function inferCoverageKind(name: string): "town" | "region" {
@@ -259,7 +267,7 @@ function extractCoveragePlaces(summary: string, installer: Installer): string[] 
       continue;
     }
     for (const match of sentence.matchAll(PLACE_PATTERN)) {
-      let place = match[1].replace(/\s+/g, " ").trim();
+      let place = normalizePlaceName(match[1]);
       if (/^north east england$/i.test(place)) place = "North East";
       if (!acceptablePlace(place, installer)) continue;
       places.push(place);
@@ -309,6 +317,7 @@ function buildInstallers(): Installer[] {
     slugCounts.set(base, count + 1);
     const websiteUrl = websiteHref(cell(row, ["website", "website_url", "url", "web"]));
     const isFeatured = isYes(cell(row, ["featured", "is_featured", "isfeatured"]));
+    const summary = cell(row, ["summary", "description", "about"]);
 
     installers.push({
       slug: count === 0 ? base : `${base}-${count + 1}`,
@@ -318,11 +327,11 @@ function buildInstallers(): Installer[] {
       regions,
       regionLabel: regions.join(", "),
       postcode,
-      phone,
-      phoneHref: phone ? toTelHref(phone) : "",
-      website: websiteUrl,
-      websiteUrl,
-      email,
+      phone: isFeatured ? phone : "",
+      phoneHref: isFeatured && phone ? toTelHref(phone) : "",
+      website: isFeatured ? websiteUrl : "",
+      websiteUrl: isFeatured ? websiteUrl : "",
+      email: isFeatured ? email : "",
       mcsCertified: isYes(cell(row, ["mcs_certified", "mcs"])),
       mcsCertificateNumber: cell(row, ["mcs_certificate_number", "mcs_number", "certificate_number"]),
       offersBusGrant: isYes(cell(row, ["offers_bus_grant", "offers_bus"])),
@@ -330,7 +339,7 @@ function buildInstallers(): Installer[] {
       featured: isFeatured,
       isFeatured,
       verified: isYes(cell(row, ["verified"])),
-      summary: cell(row, ["summary", "description", "about"]),
+      summary: isFeatured ? summary : redactFreeListingCopy(summary),
       sourceFile,
       serviceAreas: [],
     });

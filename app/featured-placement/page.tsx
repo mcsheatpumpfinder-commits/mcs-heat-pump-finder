@@ -5,7 +5,7 @@ import { getDirectory } from "@/lib/installers";
 export const metadata: Metadata = {
   title: "Featured placement",
   description:
-    "Compare a free MCS installer listing with Featured placement at £39 a month. Featured partners are pinned to the top and can link to their website.",
+    "Compare a free MCS installer listing with Featured placement at £39 a month. Featured partners are pinned to the top and can show a direct phone number and website link.",
 };
 
 export default function FeaturedPlacementPage() {
