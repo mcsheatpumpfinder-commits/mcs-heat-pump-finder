@@ -7,7 +7,7 @@ import { InstallerBadge } from "@/components/InstallerBadge";
 import { InstallerCard } from "@/components/InstallerCard";
 import { ListingActions } from "@/components/ListingActions";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { phoneE164, slugify, websiteLabel } from "@/lib/format";
+import { installerWebsite, phoneE164, slugify, websiteLabel } from "@/lib/format";
 import { getDirectory, getInstaller, getRelatedInstallers } from "@/lib/installers";
 
 export const dynamicParams = false;
@@ -54,6 +54,7 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
     : installer.regions[0]
       ? { href: `/location/${slugify(installer.regions[0])}`, label: installer.regions[0] }
       : null;
+  const websiteUrl = installerWebsite(installer);
   const schema = {
     "@context": "https://schema.org",
     "@type": "HVACBusiness",
@@ -61,7 +62,7 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
     description: installer.summary || undefined,
     telephone: installer.phone ? phoneE164(installer.phone) : undefined,
     email: installer.email || undefined,
-    url: installer.website || undefined,
+    url: installer.isFeatured ? websiteUrl || undefined : undefined,
     identifier: installer.mcsCertificateNumber || undefined,
     address: {
       "@type": "PostalAddress",
@@ -155,17 +156,17 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
                 </dd>
               </div>
             ) : null}
-            {installer.website ? (
+            {installer.isFeatured && websiteUrl ? (
               <div>
                 <dt className="font-semibold text-ink-soft">Website</dt>
                 <dd>
                   <a
-                    href={installer.website}
+                    href={websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-moss-deep hover:underline"
                   >
-                    {websiteLabel(installer.website)}
+                    {websiteLabel(websiteUrl)}
                   </a>
                 </dd>
               </div>
@@ -201,6 +202,21 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
       <div className="mt-12">
         <InstallerBadge />
       </div>
+
+      <section className="mt-8 flex flex-col gap-4 rounded-3xl border border-line bg-paper-2 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-serif text-2xl text-ink">Own this business?</h2>
+          <p className="mt-1 max-w-xl text-sm leading-6 text-ink-soft">
+            Claim {installer.name} and pin the listing to the top of local search for £39 a month.
+          </p>
+        </div>
+        <Link
+          href={`/featured-placement?installer=${installer.slug}`}
+          className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-gold px-5 text-sm font-semibold text-white hover:bg-moss-deep"
+        >
+          Claim this listing
+        </Link>
+      </section>
     </div>
   );
 }

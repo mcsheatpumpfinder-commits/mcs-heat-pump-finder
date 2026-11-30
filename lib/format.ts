@@ -45,6 +45,10 @@ export function websiteHref(value: string): string {
   return `https://${trimmed}`;
 }
 
+export function installerWebsite(installer: { websiteUrl?: string; website?: string }): string {
+  return installer.websiteUrl || installer.website || "";
+}
+
 export function websiteLabel(value: string): string {
   try {
     return new URL(value).host.replace(/^www\./, "");
@@ -81,8 +85,13 @@ export function textMentionsPlace(text: string, placeName: string): boolean {
   });
 }
 
-export function compareInstallers<T extends { featured: boolean; name: string }>(a: T, b: T) {
-  if (a.featured !== b.featured) return a.featured ? -1 : 1;
+export function compareInstallers<T extends { featured?: boolean; isFeatured?: boolean; name: string }>(
+  a: T,
+  b: T,
+) {
+  const aPinned = Boolean(a.isFeatured ?? a.featured);
+  const bPinned = Boolean(b.isFeatured ?? b.featured);
+  if (aPinned !== bPinned) return aPinned ? -1 : 1;
   return a.name.localeCompare(b.name, "en-GB");
 }
 

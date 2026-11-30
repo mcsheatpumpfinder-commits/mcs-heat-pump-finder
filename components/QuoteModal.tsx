@@ -79,6 +79,9 @@ export function QuoteModal({
                 current_fuel: prefill.currentFuel || "Not given",
                 tariff: prefill.tariff || "Not given",
                 estimate: prefill.estimate || "Not given",
+                home_age: prefill.homeAge || "Not given",
+                readiness: prefill.readiness || "Not given",
+                selected_installers: prefill.selectedInstallers || "Not given",
                 page: window.location.href,
                 notes: notes || "None",
                 message: [
@@ -94,6 +97,9 @@ export function QuoteModal({
                   `Current fuel: ${prefill.currentFuel || "Not given"}`,
                   `Tariff: ${prefill.tariff || "Not given"}`,
                   `Estimate: ${prefill.estimate || "Not given"}`,
+                  `Home age: ${prefill.homeAge || "Not given"}`,
+                  `Readiness: ${prefill.readiness || "Not given"}`,
+                  `Selected installers: ${prefill.selectedInstallers || "Not given"}`,
                   `Phone: ${phone}`,
                   `Email: ${email}`,
                   `Page: ${window.location.href}`,
@@ -144,7 +150,7 @@ export function QuoteModal({
           </label>
           <label className="block text-sm font-semibold text-ink">
             Anything the installer should know
-            <textarea name="notes" rows={4} className={fieldClass} />
+            <textarea name="notes" rows={4} className={fieldClass} defaultValue={prefill.notes ?? ""} />
           </label>
           {error ? <p className="text-sm font-semibold text-copper">{error}</p> : null}
           <button
@@ -197,16 +203,19 @@ export function QuoteButton({
   prefill,
   className,
   children,
+  disabled = false,
 }: {
   prefill: QuotePrefill;
   className?: string;
   children?: ReactNode;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         type="button"
+        disabled={disabled}
         onClick={() => setOpen(true)}
         className={
           className ??

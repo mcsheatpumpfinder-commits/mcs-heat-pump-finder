@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getDirectory } from "@/lib/installers";
+import { getDirectory, getIndexableSeoAreas } from "@/lib/installers";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${siteUrl}/upgrade`,
+      url: `${siteUrl}/featured-placement`,
       lastModified,
       changeFrequency: "monthly",
       priority: 0.4,
@@ -41,6 +41,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.85,
+    });
+  }
+
+  for (const area of getIndexableSeoAreas()) {
+    pages.push({
+      url: `${siteUrl}/installers/${area.slug}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
     });
   }
 

@@ -10,6 +10,10 @@ export type QuotePrefill = {
   currentFuel?: string;
   tariff?: string;
   estimate?: string;
+  homeAge?: string;
+  readiness?: string;
+  selectedInstallers?: string;
+  notes?: string;
 };
 
 const PARAMS: { key: keyof QuotePrefill; param: string }[] = [
@@ -68,6 +72,9 @@ export function quoteDetailRows(prefill: QuotePrefill): { label: string; value: 
     { label: "Current fuel", value: prefill.currentFuel },
     { label: "Tariff", value: prefill.tariff },
     { label: "Estimate", value: prefill.estimate },
+    { label: "Home age", value: prefill.homeAge },
+    { label: "Readiness", value: prefill.readiness },
+    { label: "Installers", value: prefill.selectedInstallers },
   ];
   return rows.filter((row): row is { label: string; value: string } => Boolean(row.value));
 }

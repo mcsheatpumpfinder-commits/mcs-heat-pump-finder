@@ -57,7 +57,7 @@ export function Footer() {
             <li>
               <Link
                 className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
-                href="/upgrade"
+                href="/featured-placement"
               >
                 Featured placement (£39/month)
               </Link>

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GrantChecker } from "@/components/GrantChecker";
+import { ReadinessChecker } from "@/components/ReadinessChecker";
 import { BUS_NET_COST, TYPICAL_GROSS_COST, TYPICAL_NET_COST } from "@/lib/grants";
-import { getSearchCatalog } from "@/lib/installers";
+import { getDirectory, getSearchCatalog } from "@/lib/installers";
 
 export const metadata: Metadata = {
   title: "Heat Pump Grant Eligibility Checker",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 
 export default function GrantCheckerPage() {
   const { places, postcodes } = getSearchCatalog();
+  const { installers } = getDirectory();
 
   return (
     <div className="hero-wash">
@@ -27,7 +29,16 @@ export default function GrantCheckerPage() {
           fits the home. Then open local MCS installers with those answers already on the quote.
         </p>
         <div className="mt-8">
-          <GrantChecker places={places} postcodes={postcodes} />
+          <ReadinessChecker installers={installers} />
+        </div>
+        <div className="mt-10">
+          <h2 className="font-serif text-3xl text-ink">Grant detail by country</h2>
+          <p className="mt-2 text-base leading-7 text-ink-soft">
+            If you already know the country, this checker goes through the scheme rules in more detail.
+          </p>
+          <div className="mt-4">
+            <GrantChecker places={places} postcodes={postcodes} />
+          </div>
         </div>
 
         <section className="mt-12 space-y-4 text-base leading-7 text-ink-soft">

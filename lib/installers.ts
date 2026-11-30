@@ -307,6 +307,8 @@ function buildInstallers(): Installer[] {
     const base = slugify(name) || "installer";
     const count = slugCounts.get(base) ?? 0;
     slugCounts.set(base, count + 1);
+    const websiteUrl = websiteHref(cell(row, ["website", "website_url", "url", "web"]));
+    const isFeatured = isYes(cell(row, ["featured", "is_featured", "isfeatured"]));
 
     installers.push({
       slug: count === 0 ? base : `${base}-${count + 1}`,
@@ -318,13 +320,15 @@ function buildInstallers(): Installer[] {
       postcode,
       phone,
       phoneHref: phone ? toTelHref(phone) : "",
-      website: websiteHref(cell(row, ["website", "url", "web"])),
+      website: websiteUrl,
+      websiteUrl,
       email,
       mcsCertified: isYes(cell(row, ["mcs_certified", "mcs"])),
       mcsCertificateNumber: cell(row, ["mcs_certificate_number", "mcs_number", "certificate_number"]),
       offersBusGrant: isYes(cell(row, ["offers_bus_grant", "offers_bus"])),
       busGrantRegistered: isYes(cell(row, ["bus_grant_registered"])),
-      featured: isYes(cell(row, ["featured", "is_featured"])),
+      featured: isFeatured,
+      isFeatured,
       verified: isYes(cell(row, ["verified"])),
       summary: cell(row, ["summary", "description", "about"]),
       sourceFile,
@@ -471,6 +475,36 @@ export function getInstallersForArea(area: Area): Installer[] {
   return getDirectory()
     .installers.filter((installer) => installerServes(installer, area))
     .sort(compareInstallers);
+}
+
+/** Indexable /installers/[slug] pages. Thinner locations are omitted so they are not published. */
+export const SEO_LOCATION_MINIMUM = 3;
+
+export function getIndexableSeoAreas(): Area[] {
+  const { areas, groups } = getDirectory();
+  const counties = new Set(groups.map((group) => group.region.slug));
+  return areas.filter((area) => {
+    if (area.count < SEO_LOCATION_MINIMUM) return false;
+    return area.kind === "town" || counties.has(area.slug);
+  });
+}
+
+export function installerIsBasedIn(installer: Installer, area: Area): boolean {
+  if (area.kind === "region") {
+    return installer.regions.some((region) => slugify(region) === area.slug);
+  }
+  return installer.townNames.some((name) => slugify(name) === area.slug);
+}
+
+export function getSeoInstallers(area: Area): Installer[] {
+  return getDirectory()
+    .installers.filter((installer) => installerServes(installer, area))
+    .sort((a, b) => {
+      if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+      const basedDelta = Number(installerIsBasedIn(b, area)) - Number(installerIsBasedIn(a, area));
+      if (basedDelta !== 0) return basedDelta;
+      return a.name.localeCompare(b.name, "en-GB");
+    });
 }
 
 export function getInstaller(slug: string): Installer | undefined {

@@ -9,12 +9,14 @@ export type Installer = {
   phone: string;
   phoneHref: string;
   website: string;
+  websiteUrl: string;
   email: string;
   mcsCertified: boolean;
   mcsCertificateNumber: string;
   offersBusGrant: boolean;
   busGrantRegistered: boolean;
   featured: boolean;
+  isFeatured: boolean;
   verified: boolean;
   summary: string;
   sourceFile: string;

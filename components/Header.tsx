@@ -8,7 +8,7 @@ import { Logo } from "./Logo";
 const links = [
   { href: "/grant-checker", label: "Grant Checker" },
   { href: "/calculator", label: "Cost Calculator" },
-  { href: "/upgrade", label: "Featured Placement" },
+  { href: "/featured-placement", label: "Featured Placement" },
   { href: "/#areas", label: "Browse areas" },
 ];
 
@@ -27,7 +27,7 @@ export function Header() {
         <nav aria-label="Primary" className="flex max-w-full items-center gap-1 overflow-x-auto">
           {links.map((link) => {
             const active = link.href !== "/#areas" && pathname === link.href;
-            const featured = link.href === "/upgrade";
+            const featured = link.href === "/featured-placement";
             return (
               <Link
                 key={link.href}

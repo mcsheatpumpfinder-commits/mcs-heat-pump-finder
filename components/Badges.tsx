@@ -2,17 +2,20 @@ import type { Installer } from "@/lib/types";
 
 export function Badges({
   installer,
+  showFeatured = true,
 }: {
-  installer: Pick<Installer, "featured" | "mcsCertified" | "offersBusGrant" | "busGrantRegistered">;
+  installer: Pick<Installer, "featured" | "isFeatured" | "mcsCertified" | "offersBusGrant" | "busGrantRegistered">;
+  showFeatured?: boolean;
 }) {
+  const featured = installer.isFeatured || installer.featured;
   return (
     <ul className="flex flex-wrap gap-2">
-      {installer.featured && installer.mcsCertified ? (
+      {showFeatured && featured && installer.mcsCertified ? (
         <li className="rounded-full border border-gold-line bg-gold-soft px-2.5 py-1 text-xs font-bold tracking-wide text-gold uppercase">
-          Featured & Verified
+          Featured · Verified MCS
         </li>
       ) : null}
-      {installer.featured && !installer.mcsCertified ? (
+      {showFeatured && featured && !installer.mcsCertified ? (
         <li className="rounded-full border border-gold-line bg-gold-soft px-2.5 py-1 text-xs font-bold tracking-wide text-gold uppercase">
           Featured
         </li>

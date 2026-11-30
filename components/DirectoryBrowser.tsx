@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { filterInstallers } from "@/lib/format";
 import type { DirectoryStats, Installer } from "@/lib/types";
@@ -36,6 +37,12 @@ export function DirectoryBrowser({
           {stats.mcs > 0 ? ` ${stats.mcs} are marked MCS certified.` : ""}
           {stats.bus > 0 ? ` ${stats.bus} offer the £7,500 Boiler Upgrade Scheme grant.` : ""}
         </p>
+        <Link
+          href="/grant-checker#heat-pump-ready"
+          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-5 text-base font-semibold text-white hover:bg-copper-deep"
+        >
+          Is my home heat pump ready?
+        </Link>
 
         <form
           className="mt-8 rounded-3xl border border-line bg-paper-2 p-3 shadow-[0_20px_50px_-36px_rgba(20,36,28,0.8)] sm:p-4"
@@ -74,6 +81,23 @@ export function DirectoryBrowser({
             />
           </div>
         </form>
+
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          {trustPoints.map((point) => (
+            <li
+              key={point.title}
+              className="flex gap-3 rounded-2xl border border-line bg-paper-2/80 px-4 py-3"
+            >
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-moss-soft text-moss-deep">
+                {point.icon}
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-ink">{point.title}</span>
+                <span className="mt-1 block text-sm leading-5 text-ink-soft">{point.body}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
 
         <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
           <p aria-live="polite" className="text-sm font-semibold text-ink">
@@ -114,6 +138,39 @@ export function DirectoryBrowser({
     </section>
   );
 }
+
+const trustPoints = [
+  {
+    title: "Verified MCS & Ofgem Data",
+    body: "Checked against official UK certification registers.",
+    icon: (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <path d="M12 3.5 5.5 6v5.2c0 4.1 2.7 7.3 6.5 8.8 3.8-1.5 6.5-4.7 6.5-8.8V6L12 3.5Z" />
+        <path d="m8.8 12 2.1 2.1 4.3-4.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    title: "Zero Call-Centre Spam",
+    body: "Your details are never sold to 15 random cold callers—you pick who to contact.",
+    icon: (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <path d="M8.5 5.5h2.2l1 2.4-1.5 1a11 11 0 0 0 4.9 4.9l1-1.5 2.4 1v2.2c0 .7-.6 1.3-1.3 1.3A13.2 13.2 0 0 1 7.2 6.8c0-.7.6-1.3 1.3-1.3Z" strokeLinejoin="round" />
+        <path d="m5 5 14 14" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    title: "£7,500 Grant Ready",
+    body: "Filter installers who deduct the BUS grant straight off your quote.",
+    icon: (
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <rect x="4" y="6" width="16" height="12" rx="2" />
+        <path d="M4 10h16M8 14.5h4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+];
 
 function FilterToggle({
   pressed,
