@@ -9,7 +9,7 @@ const links = [
   { href: "/grant-checker", label: "Grant Checker" },
   { href: "/calculator", label: "Cost Calculator" },
   { href: "/featured-placement", label: "Featured Placement" },
-  { href: "/#areas", label: "Browse areas" },
+  { href: "/areas", label: "Browse areas" },
 ];
 
 export function Header() {
@@ -26,7 +26,10 @@ export function Header() {
         </Link>
         <nav aria-label="Primary" className="flex max-w-full items-center gap-1 overflow-x-auto">
           {links.map((link) => {
-            const active = link.href !== "/#areas" && pathname === link.href;
+            const active =
+              link.href === "/areas"
+                ? pathname === "/areas" || pathname.startsWith("/areas/")
+                : pathname === link.href;
             const featured = link.href === "/featured-placement";
             return (
               <Link

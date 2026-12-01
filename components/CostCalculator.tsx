@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   FUELS,
@@ -18,8 +19,10 @@ import { rememberQuoteContext } from "@/lib/quote-session";
 import { toQuoteOptions, type QuotePrefill } from "@/lib/quotes";
 import type { SearchPlace, SearchPostcode } from "@/lib/search";
 import type { Installer } from "@/lib/types";
+import { areaHref } from "@/lib/area-paths";
 import { PlaceSearch } from "./PlaceSearch";
 import { QuoteButton } from "./QuoteModal";
+import { useAreaQuery } from "./useAreaQuery";
 
 export function CostCalculator({
   places,
@@ -35,6 +38,12 @@ export function CostCalculator({
   const [tariffId, setTariffId] = useState<TariffId | null>(null);
   const [searchedTown, setSearchedTown] = useState<string | undefined>();
   const [searchedPostcode, setSearchedPostcode] = useState<string | undefined>();
+  const areaQuery = useAreaQuery();
+  const areaPlace = places.find((place) => place.name.toLowerCase() === areaQuery.toLowerCase());
+
+  useEffect(() => {
+    if (areaQuery) setSearchedTown((current) => current || areaQuery);
+  }, [areaQuery]);
   const result = useMemo(
     () => (homeId && fuelId && tariffId ? estimateRunningCost(homeId, fuelId, tariffId) : null),
     [fuelId, homeId, tariffId],
@@ -65,6 +74,11 @@ export function CostCalculator({
 
   return (
     <div className="space-y-6">
+      {areaQuery ? (
+        <p className="text-sm font-semibold text-moss-deep">
+          Estimating heat pump running costs in {areaQuery}.
+        </p>
+      ) : null}
       <fieldset className="rounded-3xl border border-line bg-paper-2 p-5 sm:p-7">
         <legend className="px-1 font-serif text-2xl text-ink">Home size</legend>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -154,6 +168,7 @@ export function CostCalculator({
               places={places}
               postcodes={postcodes}
               prefill={prefill}
+              initialTown={areaQuery}
               onQueryChange={(update) => {
                 setSearchedTown(update.town);
                 setSearchedPostcode(update.postcode);
@@ -165,12 +180,12 @@ export function CostCalculator({
                 installers={quoteInstallers}
                 className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-copper px-5 text-sm font-semibold text-white hover:bg-copper-deep"
               />
-              <a
-                href="/#areas"
+              <Link
+                href={areaPlace ? areaHref(areaPlace.slug) : "/areas"}
                 className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-moss bg-white px-5 text-sm font-semibold text-moss-deep hover:bg-moss-soft"
               >
                 Compare verified local installers
-              </a>
+              </Link>
             </div>
           </div>
         </article>

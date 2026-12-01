@@ -61,7 +61,7 @@ export default function CalculatorPage() {
               Check grant eligibility
             </Link>
             {" · "}
-            <Link href="/#areas" className="font-semibold text-moss-deep hover:underline">
+            <Link href="/areas" className="font-semibold text-moss-deep hover:underline">
               Compare MCS installers by area
             </Link>
           </p>

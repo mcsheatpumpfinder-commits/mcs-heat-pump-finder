@@ -40,7 +40,7 @@ export function locationQuoteHref(slug: string, prefill: QuotePrefill): string {
     const value = prefill[key]?.trim();
     if (value) params.set(param, value);
   }
-  return `/location/${slug}?${params.toString()}`;
+  return `/areas/${slug}?${params.toString()}`;
 }
 
 export function readQuotePrefill(params: URLSearchParams, town: string): QuotePrefill {

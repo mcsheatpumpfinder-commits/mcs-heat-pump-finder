@@ -24,6 +24,14 @@ export function Footer() {
             <li>
               <Link
                 className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                href="/areas"
+              >
+                Browse installers by area
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="underline decoration-white/30 underline-offset-4 hover:decoration-white"
                 href="/grant-checker"
               >
                 Grant eligibility checker

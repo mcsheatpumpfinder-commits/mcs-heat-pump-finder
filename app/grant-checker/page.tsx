@@ -69,7 +69,7 @@ export default function GrantCheckerPage() {
               Estimate heat pump size and running cost
             </Link>
             {" · "}
-            <Link href="/#areas" className="font-semibold text-moss-deep hover:underline">
+            <Link href="/areas" className="font-semibold text-moss-deep hover:underline">
               Browse installers by county
             </Link>
             {" · "}

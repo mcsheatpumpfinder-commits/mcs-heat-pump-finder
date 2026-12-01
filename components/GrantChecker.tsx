@@ -16,6 +16,7 @@ import type { SearchPlace, SearchPostcode } from "@/lib/search";
 import type { Installer } from "@/lib/types";
 import { PlaceSearch } from "./PlaceSearch";
 import { QuoteButton } from "./QuoteModal";
+import { useAreaQuery } from "./useAreaQuery";
 
 const NATIONS: { id: NationId; title: string; body: string }[] = [
   { id: "england", title: "England", body: "Boiler Upgrade Scheme. £7,500, deducted by the installer." },
@@ -79,6 +80,11 @@ export function GrantChecker({
   const [status, setStatus] = useState<PropertyStatus | null>(null);
   const [searchedTown, setSearchedTown] = useState<string | undefined>();
   const [searchedPostcode, setSearchedPostcode] = useState<string | undefined>();
+  const areaQuery = useAreaQuery();
+
+  useEffect(() => {
+    if (areaQuery) setSearchedTown((current) => current || areaQuery);
+  }, [areaQuery]);
 
   const answers: GrantAnswers | null =
     nation && property && heating && status ? { nation, property, heating, status } : null;
@@ -114,6 +120,9 @@ export function GrantChecker({
 
   return (
     <div>
+      {areaQuery ? (
+        <p className="mb-4 text-sm font-semibold text-moss-deep">Checking a property in {areaQuery}.</p>
+      ) : null}
       <ol className="grid grid-cols-4 gap-2" aria-label="Checker progress">
         {["Location", "Property", "Heating", "Status"].map((label, index) => (
           <li key={label}>
@@ -267,6 +276,7 @@ export function GrantChecker({
               places={places}
               postcodes={postcodes}
               prefill={prefill}
+              initialTown={areaQuery}
               onQueryChange={(update) => {
                 setSearchedTown(update.town);
                 setSearchedPostcode(update.postcode);

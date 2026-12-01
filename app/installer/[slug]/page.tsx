@@ -8,6 +8,7 @@ import { InstallerCard } from "@/components/InstallerCard";
 import { ListingActions } from "@/components/ListingActions";
 import { ListingPitch } from "@/components/ListingPitch";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { areaHref } from "@/lib/area-paths";
 import { installerPlaceLine, installerWebsite, phoneE164, slugify } from "@/lib/format";
 import { getDirectory, getInstaller, getRelatedInstallers } from "@/lib/installers";
 import type { Installer } from "@/lib/types";
@@ -53,9 +54,9 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
   const place = installerPlaceLine(installer);
   const featured = installer.isFeatured || installer.featured;
   const crumb = installer.townNames[0]
-    ? { href: `/location/${slugify(installer.townNames[0])}`, label: installer.townNames[0] }
+    ? { href: areaHref(slugify(installer.townNames[0])), label: installer.townNames[0] }
     : installer.regions[0]
-      ? { href: `/location/${slugify(installer.regions[0])}`, label: installer.regions[0] }
+      ? { href: areaHref(slugify(installer.regions[0])), label: installer.regions[0] }
       : null;
   const websiteUrl = featured ? installerWebsite(installer) : "";
   const schema = {
@@ -125,7 +126,7 @@ async function InstallerPage({ params }: { params: Promise<{ slug: string }> }) 
                 {installer.serviceAreas.map((area) => (
                   <li key={area.slug}>
                     <Link
-                      href={`/location/${area.slug}`}
+                      href={areaHref(area.slug)}
                       className="inline-flex min-h-11 items-center rounded-full bg-white px-3 text-sm font-semibold text-moss-deep ring-1 ring-line hover:ring-moss"
                     >
                       {area.name}

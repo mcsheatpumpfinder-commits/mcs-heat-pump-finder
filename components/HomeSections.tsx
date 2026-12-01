@@ -1,12 +1,17 @@
 import Link from "next/link";
+import { areaHref } from "@/lib/area-paths";
 import type { Area, RegionGroup } from "@/lib/types";
 
 export function AreaIndex({
   groups,
   otherAreas,
+  heading = "Browse by region and town",
+  intro = "Every area below is generated from the installer listings, including towns a company says it covers.",
 }: {
   groups: RegionGroup[];
   otherAreas: Area[];
+  heading?: string | null;
+  intro?: string | null;
 }) {
   const widerAreas = otherAreas.filter((area) => area.kind === "region");
   const coveredTowns = otherAreas.filter((area) => area.kind === "town");
@@ -14,18 +19,24 @@ export function AreaIndex({
   return (
     <section id="areas" className="scroll-mt-20 border-t border-line bg-paper-2">
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-        <h2 className="font-serif text-3xl text-ink sm:text-4xl">Browse by region and town</h2>
-        <p className="mt-3 max-w-2xl text-ink-soft">
-          Every area below is generated from the installer listings, including towns a company
-          says it covers.
-        </p>
+        {heading ? (
+          <h2 className="font-serif text-3xl text-ink sm:text-4xl">{heading}</h2>
+        ) : null}
+        {intro ? <p className="mt-3 max-w-2xl text-ink-soft">{intro}</p> : null}
+        {heading ? (
+          <p className="mt-3">
+            <Link href="/areas" className="text-sm font-semibold text-moss-deep hover:underline">
+              Browse all areas →
+            </Link>
+          </p>
+        ) : null}
 
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {groups.map((group) => (
             <article key={group.region.slug} className="rounded-3xl border border-line bg-paper p-5">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="font-serif text-2xl text-ink">
-                  <Link href={`/county/${group.region.slug}`} className="hover:text-moss-deep">
+                  <Link href={areaHref(group.region.slug)} className="hover:text-moss-deep">
                     {group.region.name}
                   </Link>
                 </h3>
@@ -36,7 +47,7 @@ export function AreaIndex({
                   {group.towns.map((town) => (
                     <li key={town.slug}>
                       <Link
-                        href={`/location/${town.slug}`}
+                        href={areaHref(town.slug)}
                         className="inline-flex min-h-11 items-center rounded-full bg-white px-3 text-sm font-semibold text-moss-deep ring-1 ring-line hover:ring-moss"
                       >
                         {town.name}
@@ -104,7 +115,7 @@ function countLabel(count: number): string {
 function AreaChip({ area }: { area: Area }) {
   return (
     <Link
-      href={`/location/${area.slug}`}
+      href={areaHref(area.slug)}
       className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:border-moss hover:text-moss-deep"
     >
       {area.name}

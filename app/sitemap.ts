@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
-import { getDirectory, getIndexableSeoAreas } from "@/lib/installers";
+import { AREA_INDEX_MINIMUM, areaHref } from "@/lib/area-seo";
+import { getDirectory } from "@/lib/installers";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const { installers, areas, groups } = getDirectory();
+  const { installers, areas } = getDirectory();
   const lastModified = new Date();
 
   const pages: MetadataRoute.Sitemap = [
@@ -16,10 +17,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${siteUrl}/featured-placement`,
+      url: `${siteUrl}/areas`,
       lastModified,
-      changeFrequency: "monthly",
-      priority: 0.4,
+      changeFrequency: "weekly",
+      priority: 0.9,
     },
     {
       url: `${siteUrl}/grant-checker`,
@@ -33,41 +34,37 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${siteUrl}/featured-placement`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
+    {
+      url: `${siteUrl}/upgrade`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
   ];
 
-  for (const group of groups) {
-    pages.push({
-      url: `${siteUrl}/county/${group.region.slug}`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    });
-  }
-
-  for (const area of getIndexableSeoAreas()) {
-    pages.push({
-      url: `${siteUrl}/installers/${area.slug}`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    });
-  }
-
-  for (const area of areas) {
-    pages.push({
-      url: `${siteUrl}/location/${area.slug}`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    });
-  }
-
+  // Company profiles are served at /installer/[slug]. There is no /company/[slug] route.
   for (const installer of installers) {
     pages.push({
       url: `${siteUrl}/installer/${installer.slug}`,
       lastModified,
       changeFrequency: "weekly",
       priority: installer.featured ? 0.7 : 0.6,
+    });
+  }
+
+  for (const area of areas) {
+    if (area.count < AREA_INDEX_MINIMUM) continue;
+    pages.push({
+      url: `${siteUrl}${areaHref(area.slug)}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: area.kind === "region" ? 0.85 : 0.8,
     });
   }
 

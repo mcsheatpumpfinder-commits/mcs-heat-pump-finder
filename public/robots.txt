@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mcsheatpumpfinder.co.uk/sitemap.xml
