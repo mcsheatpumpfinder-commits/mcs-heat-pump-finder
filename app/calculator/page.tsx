@@ -27,9 +27,9 @@ export default function CalculatorPage() {
           Heat pump running cost and sizing estimator
         </h1>
         <p className="mt-4 text-lg leading-8 text-ink-soft">
-          Pick the home, the fuel you pay for now, and the electricity tariff you expect to use. The
-          estimator shows a heat pump size, a gross and net install cost, and a yearly comparison
-          with the current boiler.
+          It opens on a 3-bed semi, mains gas, a smart heat pump tariff and average insulation, with
+          the size, yearly running cost and savings already shown. Change any input and the numbers
+          update straight away.
         </p>
         <div className="mt-8">
           <CostCalculator places={places} postcodes={postcodes} installers={installers} />
@@ -52,7 +52,9 @@ export default function CalculatorPage() {
             and direct electric usually show a larger gap.
           </p>
           <p>
-            Fuel prices here are planning assumptions, not a live quote from your supplier. Scotland
+            Well-insulated homes are sized about 15% below that baseline, and older draughty homes
+            about 20% above it. Fuel prices here are planning assumptions, not a live quote from
+            your supplier. Scotland
             uses Home Energy Scotland (up to £7,500, or £9,000 rural, plus an optional interest-free
             loan) rather than the English grant. A heat-loss survey is the figure that matters.
           </p>
