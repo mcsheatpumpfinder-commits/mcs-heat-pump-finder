@@ -55,8 +55,10 @@ export default function GrantCheckerPage() {
             The cavity wall and loft insulation EPC requirement was removed for Boiler Upgrade Scheme
             applications in England and Wales. You still need an Energy Performance Certificate in
             most cases. The scheme is for replacing fossil-fuel or direct-electric heating in an
-            existing home. A standard new build does not qualify. Northern Ireland is currently
-            outside both this scheme and Home Energy Scotland.
+            existing home. A home built by a developer to sell does not qualify. A custom self-build
+            does qualify when you built it mainly yourself, it has never been occupied, and a
+            developer has never owned it. Northern Ireland is currently outside both this scheme and
+            Home Energy Scotland.
           </p>
           <p>
             Scotland uses the Home Energy Scotland grant and loan instead: up to £7,500, or £9,000

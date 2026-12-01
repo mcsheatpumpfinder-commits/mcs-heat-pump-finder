@@ -13,7 +13,7 @@ export type HeatingType =
   | "LPG"
   | "Direct Electric"
   | "New/Self-Build";
-export type PropertyStatus = "existing" | "new-build";
+export type PropertyStatus = "existing" | "new-build" | "self-build";
 
 export type GrantAnswers = {
   nation: NationId;
@@ -44,6 +44,9 @@ export const TYPICAL_NET_COST = "£2,000–£6,500";
 
 const INSULATION_NOTE =
   "The cavity wall and loft insulation EPC requirement was removed for Boiler Upgrade Scheme applications in England and Wales. An EPC is still needed in most cases, and the installer confirms the rest.";
+
+const SELF_BUILD_NOTE =
+  "A custom self-build qualifies when you built it mainly yourself, it has never been occupied, and a developer has never owned it. A home built by a developer to sell does not qualify.";
 
 const SCOTTISH_SLUGS = new Set([
   "aberdeenshire",
@@ -179,7 +182,10 @@ function flatPoint(property: PropertyType): string | null {
 
 export function buildGrantResult(answers: GrantAnswers): GrantResult {
   const country = nationLabel(answers.nation);
-  const firstHeating = answers.heating === "New/Self-Build" || answers.status === "new-build";
+  const developerNewBuild = answers.status === "new-build";
+  const noSystemToReplace = answers.heating === "New/Self-Build" && answers.status !== "self-build";
+  const firstHeating = developerNewBuild || noSystemToReplace;
+  const selfBuild = answers.status === "self-build";
   const offGas = answers.heating === "Oil Boiler" || answers.heating === "LPG";
   const flat = flatPoint(answers.property);
 
@@ -215,11 +221,11 @@ export function buildGrantResult(answers: GrantAnswers): GrantResult {
       return {
         tone: "check",
         eyebrow: "Scotland · Home Energy Scotland",
-        title: "Check Home Energy Scotland before treating a new build as funded",
-        summary: `The Home Energy Scotland grant and loan is aimed at existing homes in ${country}. A standard new build is a different case from replacing a boiler.`,
+        title: "A developer new build is outside Home Energy Scotland funding",
+        summary: `Home Energy Scotland funding is aimed at existing homes in ${country}. A home built by a developer to sell does not follow the same route. A custom self-build — built mainly by you, never previously occupied, and never owned by a developer — should be checked with Home Energy Scotland before you rule the grant out.`,
         grantLabel: "Up to £7,500, or £9,000 for eligible rural homes",
         grantDetail:
-          "Optional interest-free loan as well. Existing homes are the usual applicants.",
+          "Optional interest-free loan as well. Existing homes and qualifying self-builds are the usual applicants.",
         netCost: null,
         points,
         nationLabel: country,
@@ -227,11 +233,16 @@ export function buildGrantResult(answers: GrantAnswers): GrantResult {
         officialLabel: "Home Energy Scotland",
       };
     }
+    if (selfBuild) points.unshift(SELF_BUILD_NOTE);
     return {
       tone: "eligible",
       eyebrow: "Scotland · Home Energy Scotland",
-      title: "You may qualify for a Home Energy Scotland grant and loan",
-      summary: `For an existing home in ${country}, Home Energy Scotland can offer a grant of up to £7,500 towards a heat pump, or £9,000 if the home is in an eligible rural area, plus an optional interest-free loan.`,
+      title: selfBuild
+        ? "Your self-build may qualify for Home Energy Scotland funding"
+        : "You may qualify for a Home Energy Scotland grant and loan",
+      summary: selfBuild
+        ? `A custom self-build in ${country} that you built mainly yourself, that has never been occupied, and that a developer has never owned, can be put to Home Energy Scotland. Funding is up to £7,500, or £9,000 in an eligible rural area, plus an optional interest-free loan.`
+        : `For an existing home in ${country}, Home Energy Scotland can offer a grant of up to £7,500 towards a heat pump, or £9,000 if the home is in an eligible rural area, plus an optional interest-free loan.`,
       grantLabel: "Up to £7,500, or £9,000 for eligible rural homes",
       grantDetail: "Optional interest-free loan. This is a grant and loan, not the English BUS.",
       netCost: null,
@@ -258,24 +269,30 @@ export function buildGrantResult(answers: GrantAnswers): GrantResult {
     return {
       tone: "check",
       eyebrow: `${country} · Boiler Upgrade Scheme`,
-      title: "A standard new build is outside the £7,500 BUS grant",
-      summary: `The Boiler Upgrade Scheme in ${country} pays an MCS-certified installer to replace fossil-fuel or direct-electric heating in an existing home. A developer new build does not qualify. A self-build that has never had a heating system can sometimes still be eligible.`,
-      grantLabel: "£7,500 BUS grant if a self-build qualifies",
+      title: "A developer new build is outside the £7,500 BUS grant",
+      summary: `The Boiler Upgrade Scheme in ${country} pays an MCS-certified installer to replace fossil-fuel or direct-electric heating in an existing home. A home built by a developer to sell does not qualify. A custom self-build does: go back and choose “Self-build (never previously occupied)” if you built it mainly yourself, it has never been occupied, and a developer has never owned it.`,
+      grantLabel: "No BUS grant for a developer new build",
       grantDetail:
-        "Where it is paid, an MCS-certified installer deducts it upfront. It is not a loan.",
-      netCost: `${BUS_NET_COST} if the grant is awarded`,
-      points: busPoints,
+        "A qualifying self-build can still have the £7,500 deducted upfront by an MCS-certified installer. It is not a loan.",
+      netCost: null,
+      points: [SELF_BUILD_NOTE, ...busPoints],
       nationLabel: country,
       officialHref: "https://www.gov.uk/apply-boiler-upgrade-scheme",
       officialLabel: "Boiler Upgrade Scheme on GOV.UK",
     };
   }
 
+  if (selfBuild) busPoints.unshift(SELF_BUILD_NOTE);
+
   return {
     tone: "eligible",
     eyebrow: `${country} · Boiler Upgrade Scheme`,
-    title: "You look eligible for the £7,500 Boiler Upgrade Scheme grant",
-    summary: `For an existing home in ${country}, an MCS-certified installer deducts the £7,500 grant from the quote before you pay. You do not apply to Ofgem yourself, and it is not a loan.`,
+    title: selfBuild
+      ? "Your self-build can qualify for the £7,500 Boiler Upgrade Scheme grant"
+      : "You look eligible for the £7,500 Boiler Upgrade Scheme grant",
+    summary: selfBuild
+      ? `A custom self-build in ${country} can get the £7,500 grant when you built it mainly yourself, it has never been occupied, and a developer has never owned it. A developer-built new home cannot. An MCS-certified installer deducts the grant from the quote before you pay.`
+      : `For an existing home in ${country}, an MCS-certified installer deducts the £7,500 grant from the quote before you pay. You do not apply to Ofgem yourself, and it is not a loan.`,
     grantLabel: "£7,500 BUS grant",
     grantDetail: "Deducted upfront by an MCS-certified installer. It is not a loan.",
     netCost: BUS_NET_COST,
