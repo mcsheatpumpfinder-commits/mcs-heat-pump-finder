@@ -153,6 +153,61 @@ export function filterInstallers(
     .sort(compareInstallers);
 }
 
+/**
+ * Card blurbs repeat certification lines that are shown as pills.
+ * Strip those phrases so the paragraph can focus on place and specialisms.
+ */
+export function listingCardSummary(summary: string): string {
+  let text = summary.replace(/\s+/g, " ").trim();
+  if (!text) return "";
+
+  const phrases: Array<[RegExp, string]> = [
+    [/\.\s*It states it is an MCS[-\s]certified installer,\s*/gi, ". It "],
+    [/\.\s*It states it is MCS[-\s]certified,\s*/gi, ". It "],
+    [/\bthat shows the MCS[-\s]certified (?:logo|mark) and\b/gi, "that"],
+    [/\bthat displays the MCS[-\s]certified (?:installer logo|logo|mark) and\b/gi, "that"],
+    [/\b(?:showing|displaying|shows|displays) the MCS[-\s]certified (?:installer logo|logo|mark)\b/gi, ""],
+    [/\bthat is MCS[-\s]certified for\b/gi, "of"],
+    [/\bthat is MCS[-\s]certified and\b/gi, "that is"],
+    [/\bthat states it is MCS[-\s]certified through\b/gi, "that is certified through"],
+    [/\bthat states it is MCS[-\s]certified and\b/gi, "that"],
+    [/\b(?:that|it) states it is MCS[-\s]certified\b/gi, ""],
+    [/\band states its engineers are MCS[-\s]certified\b/gi, ""],
+    [/\bas an MCS[-\s]certified installer\b/gi, ""],
+    [/\bbecame MCS[-\s]certified\b/gi, "is certified"],
+    [/\ban MCS[-\s]certified installer of\b/gi, "an installer of"],
+    [/\bMCS[-\s]certified installer of\b/gi, "installer of"],
+    [/,?\s*MCS[-\s]certified and\b/gi, " and"],
+    [/\band MCS[-\s]certified\b/gi, ""],
+    [/\bMCS[-\s]certified,\s*/gi, ""],
+    [/\bBUS grant registered\b/gi, ""],
+    [/\bMCS[-\s]certified\b/gi, ""],
+  ];
+
+  for (const [pattern, replacement] of phrases) text = text.replace(pattern, replacement);
+
+  text = text
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;])/g, "$1")
+    .replace(/,\s*,+/g, ", ")
+    .replace(/,\s*\./g, ".")
+    .replace(/\(\s*\)/g, "")
+    .replace(/\s+and\s+(?=[.,])/gi, "")
+    .replace(/\bthat\s+(?=[.,])/gi, "")
+    .replace(/\bthat is and\b/gi, "that")
+    .replace(/\bis and\b/gi, "")
+    .replace(/,\s+and\b/gi, " and")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.;])/g, "$1")
+    .replace(/^[,.\s]+/, "")
+    .replace(/[,\s]+$/g, "")
+    .trim();
+
+  if (!text) return "";
+  if (!/[.!?]$/.test(text)) text += ".";
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function initials(name: string): string {
   const words = name
     .replace(/&/g, " ")

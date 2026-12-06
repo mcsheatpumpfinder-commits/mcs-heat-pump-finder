@@ -27,13 +27,17 @@ export function LocationQuote({
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const urlPrefill = readQuotePrefill(params, town);
-    setFromUrl(urlPrefill);
     rememberQuoteContext(urlPrefill);
-    if (params.get("quotes") === "1") {
-      const merged = mergeQuotePrefill({ ...urlPrefill, ...prefill, town: prefill?.town || town });
-      setResolved(merged);
-      setOpen(true);
-    }
+    const openFromUrl = params.get("quotes") === "1";
+    const merged = mergeQuotePrefill({ ...urlPrefill, ...prefill, town: prefill?.town || town });
+    const handle = window.setTimeout(() => {
+      setFromUrl(urlPrefill);
+      if (openFromUrl) {
+        setResolved(merged);
+        setOpen(true);
+      }
+    }, 0);
+    return () => window.clearTimeout(handle);
   }, [prefill, town]);
 
   const quoteInstallers: QuoteInstallerOption[] = toQuoteOptions(installers ?? []);

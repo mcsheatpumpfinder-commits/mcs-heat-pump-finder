@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { QuoteInstallerOption } from "@/lib/quotes";
 import type { Installer } from "@/lib/types";
 import { InstallerCard } from "./InstallerCard";
@@ -16,10 +16,11 @@ export function PagedInstallerGrid({
 }) {
   const [visible, setVisible] = useState(INSTALLER_PAGE_SIZE);
   const signature = installers.map((installer) => installer.slug).join("|");
-
-  useEffect(() => {
+  const [pageKey, setPageKey] = useState(signature);
+  if (pageKey !== signature) {
+    setPageKey(signature);
     setVisible(INSTALLER_PAGE_SIZE);
-  }, [signature]);
+  }
 
   const shown = installers.slice(0, visible);
   const remaining = installers.length - shown.length;

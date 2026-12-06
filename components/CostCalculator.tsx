@@ -43,10 +43,7 @@ export function CostCalculator({
   const [searchedPostcode, setSearchedPostcode] = useState<string | undefined>();
   const areaQuery = useAreaQuery();
   const areaPlace = places.find((place) => place.name.toLowerCase() === areaQuery.toLowerCase());
-
-  useEffect(() => {
-    if (areaQuery) setSearchedTown((current) => current || areaQuery);
-  }, [areaQuery]);
+  const quoteTown = searchedTown || areaQuery || undefined;
   const result = useMemo(
     () => estimateRunningCost(homeId, fuelId, tariffId, insulationId),
     [fuelId, homeId, insulationId, tariffId],
@@ -58,13 +55,13 @@ export function CostCalculator({
     heatPumpSize: result.sizeLabel,
     currentFuel: result.fuel.label,
     tariff: `${result.tariff.label}. ${result.tariff.detail}`,
-    town: searchedTown || areaQuery || undefined,
+    town: quoteTown,
     postcode: searchedPostcode,
     grant: "£7,500 BUS grant",
     estimate: `Recommended ${result.sizeLabel} system for a ${result.home.label.toLowerCase()} with ${result.insulation.label.toLowerCase()} insulation. Heat pump about ${formatMoney(result.heatPumpAnnual)} a year, current ${result.fuel.label.toLowerCase()} about ${formatMoney(result.currentAnnual)} a year. Install ${result.grossLabel} gross, ${result.netLabel} after the grant.`,
   };
   const quoteInstallers = toQuoteOptions(
-    installersForQuotePicker(installers, { town: searchedTown, postcode: searchedPostcode }),
+    installersForQuotePicker(installers, { town: quoteTown, postcode: searchedPostcode }),
   );
 
   const prefillKey = JSON.stringify(prefill);

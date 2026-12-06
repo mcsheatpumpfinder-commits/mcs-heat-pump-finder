@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { initials, installerPlaceLine, installerWebsite } from "@/lib/format";
+import { initials, installerPlaceLine, installerWebsite, listingCardSummary } from "@/lib/format";
+import { installerGrantBadge } from "@/lib/grants";
 import { installerQuotePrefill, type QuoteInstallerOption } from "@/lib/quotes";
 import type { Installer } from "@/lib/types";
-import { Badges } from "./Badges";
 import { QuoteButton } from "./QuoteModal";
 
 const quoteClass =
@@ -20,19 +20,25 @@ export function InstallerCard({
   const websiteUrl = featured ? installerWebsite(installer) : "";
   const quotePrefill = installerQuotePrefill(installer);
   const options = quoteOptionsFor(installer, place, quoteInstallers);
+  const summary = installer.summary ? listingCardSummary(installer.summary) : "";
+  const pills = credentialPills(installer);
 
   return (
     <article
       className={
         featured
-          ? "flex h-full flex-col rounded-3xl border-2 border-gold-line bg-gradient-to-b from-gold-soft/80 via-paper-2 to-moss-soft/60 p-4 shadow-[0_18px_42px_-28px_rgba(15,107,82,0.55)] ring-1 ring-moss/35"
-          : "flex h-full flex-col rounded-3xl border border-line bg-paper-2 p-4 shadow-[0_16px_40px_-32px_rgba(20,36,28,0.7)]"
+          ? "flex h-full flex-col rounded-3xl border border-stone-200 bg-white p-4 shadow-[0_12px_32px_-24px_rgba(20,36,28,0.45)] ring-1 ring-gold-line"
+          : "flex h-full flex-col rounded-3xl border border-stone-200 bg-white p-4 shadow-[0_12px_32px_-24px_rgba(20,36,28,0.35)]"
       }
     >
-      {featured ? (
-        <p className="mb-4 inline-flex w-fit items-center rounded-full border border-gold-line bg-gold-soft px-3 py-1 text-xs font-bold tracking-wide text-gold uppercase">
-          Featured & Verified
-        </p>
+      {pills.length > 0 ? (
+        <ul className="mb-4 flex flex-wrap gap-1.5">
+          {pills.map((pill) => (
+            <li key={pill} className={pillClass(pill)}>
+              {pill}
+            </li>
+          ))}
+        </ul>
       ) : null}
       <div className="flex items-start gap-3">
         <span
@@ -53,11 +59,8 @@ export function InstallerCard({
           ) : null}
         </div>
       </div>
-      <div className="mt-4">
-        <Badges installer={installer} showFeatured={false} showMcs={false} />
-      </div>
-      {installer.summary ? (
-        <p className="mt-3 line-clamp-2 text-sm leading-6 text-ink-soft">{installer.summary}</p>
+      {summary ? (
+        <p className="mt-3 line-clamp-2 text-sm leading-6 text-ink-soft">{summary}</p>
       ) : null}
       <div className="mt-5 flex flex-wrap gap-2">
         {featured && installer.phoneHref ? (
@@ -90,6 +93,25 @@ export function InstallerCard({
       </div>
     </article>
   );
+}
+
+function credentialPills(installer: Installer): string[] {
+  const pills: string[] = [];
+  if (installer.isFeatured || installer.featured) pills.push("Featured & Verified");
+  if (installer.mcsCertified) pills.push("MCS Certified");
+  const grant = installerGrantBadge(installer);
+  if (grant !== "Ofgem MCS Registered") pills.push(grant);
+  return pills;
+}
+
+function pillClass(pill: string): string {
+  if (pill === "Featured & Verified") {
+    return "rounded-full border border-gold-line bg-gold-soft px-2.5 py-1 text-xs font-bold tracking-wide text-gold uppercase";
+  }
+  if (pill === "MCS Certified") {
+    return "rounded-full bg-moss-soft px-2.5 py-1 text-xs font-semibold text-moss-deep";
+  }
+  return "rounded-full bg-moss-deep px-2.5 py-1 text-xs font-semibold text-white";
 }
 
 function quoteOptionsFor(

@@ -28,7 +28,9 @@ export function AreaInstallerBrowser({
 
   useEffect(() => {
     const postcode = new URLSearchParams(window.location.search).get("postcode")?.trim() ?? "";
-    if (looksLikePostcode(postcode)) setQuery(postcode);
+    if (!looksLikePostcode(postcode)) return;
+    const handle = window.setTimeout(() => setQuery(postcode), 0);
+    return () => window.clearTimeout(handle);
   }, []);
   const resolved = useMemo(
     () =>
@@ -133,7 +135,7 @@ export function CountySelect({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-12 w-full rounded-2xl border border-line bg-white px-4 text-base font-normal text-ink outline-none focus:border-moss focus:ring-2 focus:ring-moss/20"
+        className="min-h-14 w-full rounded-2xl border border-stone-200 bg-white px-4 text-base font-normal text-ink outline-none focus:border-moss focus:ring-2 focus:ring-moss/20"
       >
         <option value="">All counties / regions</option>
         {counties.map((county) => (

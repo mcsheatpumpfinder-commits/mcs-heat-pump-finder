@@ -376,18 +376,21 @@ function EligibleInstallerSearch({
   onPlaceChange: (update: { town?: string; postcode?: string }) => void;
 }) {
   const [query, setQuery] = useState(initialQuery);
-
-  useEffect(() => {
-    if (!initialQuery) return;
-    setQuery((current) => (current.trim() ? current : initialQuery));
-  }, [initialQuery]);
+  const [appliedQuery, setAppliedQuery] = useState(initialQuery);
+  if (initialQuery !== appliedQuery) {
+    setAppliedQuery(initialQuery);
+    if (initialQuery && !query.trim()) setQuery(initialQuery);
+  }
 
   const match = useMemo(
     () => matchLocalInstallers(installers, places, postcodes, query),
     [installers, places, postcodes, query],
   );
   const onPlaceChangeRef = useRef(onPlaceChange);
-  onPlaceChangeRef.current = onPlaceChange;
+
+  useEffect(() => {
+    onPlaceChangeRef.current = onPlaceChange;
+  }, [onPlaceChange]);
 
   useEffect(() => {
     onPlaceChangeRef.current({

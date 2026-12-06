@@ -7,7 +7,9 @@ export function useAreaQuery(): string {
 
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get("area")?.trim() ?? "";
-    if (value) setArea(value);
+    if (!value) return;
+    const handle = window.setTimeout(() => setArea(value), 0);
+    return () => window.clearTimeout(handle);
   }, []);
 
   return area;

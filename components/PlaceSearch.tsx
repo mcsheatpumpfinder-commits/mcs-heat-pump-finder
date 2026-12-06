@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { locationQuoteHref, type QuotePrefill } from "@/lib/quotes";
 import { matchPlaces, type SearchPlace, type SearchPostcode } from "@/lib/search";
 
@@ -18,12 +18,12 @@ export function PlaceSearch({
   onQueryChange?: (update: { town?: string; postcode?: string }) => void;
   initialTown?: string;
 }) {
-  const [query, setQuery] = useState("");
-
-  useEffect(() => {
-    if (!initialTown) return;
-    setQuery((current) => (current.trim() ? current : initialTown));
-  }, [initialTown]);
+  const [query, setQuery] = useState(initialTown);
+  const [appliedTown, setAppliedTown] = useState(initialTown);
+  if (initialTown !== appliedTown) {
+    setAppliedTown(initialTown);
+    if (initialTown && !query.trim()) setQuery(initialTown);
+  }
   const hits = useMemo(
     () => matchPlaces(query, places, postcodes),
     [places, postcodes, query],

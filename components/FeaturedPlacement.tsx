@@ -37,25 +37,30 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
     const installerParam = params.get("installer")?.trim() ?? "";
     const companyParam = params.get("company")?.trim() ?? "";
     const townParam = params.get("town")?.trim() ?? "";
-    if (townParam) setTown(townParam);
     const requested = companyParam || installerParam;
-    if (!requested) return;
-    const match = listings.find((listing) => {
-      const requestedSlug = slugify(requested);
-      return (
-        listing.slug === installerParam ||
-        listing.slug === companyParam ||
-        listing.slug === requestedSlug ||
-        listing.name.toLowerCase() === requested.toLowerCase() ||
-        slugify(listing.name) === requestedSlug
-      );
-    });
-    if (!match) {
-      setBusinessName(companyParam || requested);
-      return;
-    }
-    setBusinessName(match.name);
-    setSlug(match.slug);
+    const match = requested
+      ? listings.find((listing) => {
+          const requestedSlug = slugify(requested);
+          return (
+            listing.slug === installerParam ||
+            listing.slug === companyParam ||
+            listing.slug === requestedSlug ||
+            listing.name.toLowerCase() === requested.toLowerCase() ||
+            slugify(listing.name) === requestedSlug
+          );
+        })
+      : undefined;
+    const handle = window.setTimeout(() => {
+      if (townParam) setTown(townParam);
+      if (!requested) return;
+      if (!match) {
+        setBusinessName(companyParam || requested);
+        return;
+      }
+      setBusinessName(match.name);
+      setSlug(match.slug);
+    }, 0);
+    return () => window.clearTimeout(handle);
   }, [listings]);
 
   const checkoutUrl = slug
