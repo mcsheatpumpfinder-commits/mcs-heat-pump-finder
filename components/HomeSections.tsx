@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { areaHref } from "@/lib/area-paths";
+import { AREA_ALIASES, areaHref } from "@/lib/area-paths";
 import type { Area, RegionGroup } from "@/lib/types";
 
 const steps = [
@@ -13,7 +13,7 @@ const steps = [
   },
   {
     title: "Get Up to 3 Direct Quotes",
-    body: "Choose the exact local firms you want to hear from—no middlemen, no third-party brokers, and no spam calls.",
+    body: "Choose up to three local firms. We'll pass your enquiry to the installers you selected.",
   },
 ];
 
@@ -144,6 +144,7 @@ export function AreaIndex({
             </Link>
           </p>
         ) : null}
+        <PriorityAreaLinks />
 
         <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
           {groups.map((group) =>
@@ -224,10 +225,40 @@ export function AreaIndex({
   );
 }
 
+const PRIORITY_AREAS = [
+  { href: "/areas/greater-london", label: "London" },
+  { href: "/areas/dorset", label: "Dorset" },
+  { href: "/areas/lancashire", label: "Lancashire" },
+  { href: "/areas/norfolk", label: "Norfolk" },
+  { href: "/areas/manchester", label: "Manchester" },
+  { href: "/areas/teesside", label: "Teesside" },
+  { href: "/areas/edinburgh", label: "Edinburgh" },
+];
+
+function PriorityAreaLinks() {
+  return (
+    <nav aria-label="Popular areas" className="mt-5">
+      <p className="text-sm font-semibold text-ink">Heat pump installers in popular areas</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {PRIORITY_AREAS.map((area) => (
+          <li key={area.href}>
+            <Link
+              href={area.href}
+              className="inline-flex min-h-11 items-center rounded-full bg-white px-3 text-sm font-semibold text-moss-deep ring-1 ring-line hover:ring-moss"
+            >
+              {area.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 function TownList({ towns }: { towns: Area[] }) {
   return (
     <ul className="mt-4 flex flex-wrap gap-2">
-      {towns.map((town) => (
+      {towns.filter((town) => !(town.slug in AREA_ALIASES)).map((town) => (
         <li key={town.slug}>
           <Link
             href={areaHref(town.slug)}
@@ -262,7 +293,7 @@ function AreaDisclosure({ title, areas }: { title: string; areas: Area[] }) {
 function AreaChipList({ areas }: { areas: Area[] }) {
   return (
     <ul className="mt-4 flex flex-wrap gap-2">
-      {areas.map((area) => (
+      {areas.filter((area) => !(area.slug in AREA_ALIASES)).map((area) => (
         <li key={area.slug}>
           <AreaChip area={area} />
         </li>

@@ -35,6 +35,7 @@ export async function generateMetadata({
     description: installer.summary
       ? installer.summary.slice(0, 155)
       : `${installer.name} is an air source heat pump installer in ${place}.`,
+    alternates: { canonical: `/installer/${installer.slug}` },
   };
 }
 

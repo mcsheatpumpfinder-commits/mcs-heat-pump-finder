@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: "Heat Pump Grant Eligibility Checker",
   description:
     "Check whether a home in England, Wales or Scotland can get the £7,500 Boiler Upgrade Scheme grant or a Home Energy Scotland grant and loan, then request quotes from MCS installers.",
+  alternates: { canonical: "/grant-checker" },
 };
 
 export default function GrantCheckerPage() {

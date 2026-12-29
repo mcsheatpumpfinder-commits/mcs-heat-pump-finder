@@ -5,27 +5,24 @@ import { HomeownerGuide } from "@/components/HomeownerGuide";
 import { InstallerCard } from "@/components/InstallerCard";
 import { LocationQuote } from "@/components/LocationQuote";
 import { QuoteButton } from "@/components/QuoteModal";
+import { areaFaqs, areaIntro } from "@/lib/area-copy";
 import {
+  AREA_ALIASES,
   areaHref,
   areaIsIndexable,
   areaPageDescription,
   areaPageTitle,
   calculatorHref,
+  canonicalAreaSlug,
   getNearbyAreas,
   getNearestServingInstallers,
   grantCheckerHref,
 } from "@/lib/area-seo";
-import {
-  countyGrantAnswer,
-  countyInsulationAnswer,
-  nationForCounty,
-  TYPICAL_GROSS_COST,
-  TYPICAL_NET_COST,
-} from "@/lib/grants";
+import { nationForCounty } from "@/lib/grants";
 import { getDirectory, getInstallersForArea, getParentCounty } from "@/lib/installers";
 import { toQuoteOptions, type QuotePrefill } from "@/lib/quotes";
 import { siteUrl } from "@/lib/site";
-import type { Area, Installer } from "@/lib/types";
+import type { Area } from "@/lib/types";
 
 export function AreaDirectory({ area }: { area: Area }) {
   const directory = getDirectory();
@@ -40,11 +37,16 @@ export function AreaDirectory({ area }: { area: Area }) {
     name: item.region.name,
     slug: item.region.slug,
   }));
-  const nation = group ? nationForCounty(group.region.slug, group.region.name) : undefined;
+  const nation = group
+    ? nationForCounty(group.region.slug, group.region.name)
+    : parent
+      ? nationForCounty(parent.slug, parent.name)
+      : nationForCounty(area.slug, area.name);
   const prefill = quotePrefill(area, nation);
   const description = areaPageDescription(area.name, area.count);
   const title = areaPageTitle(area.name);
-  const faqs = group ? countyFaqs(group.region, local, nation) : [];
+  const intro = areaIntro(area);
+  const faqs = areaIsIndexable(area) ? areaFaqs(area) : [];
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -94,7 +96,7 @@ export function AreaDirectory({ area }: { area: Area }) {
               Areas
             </Link>
           </li>
-          {parent && parent.slug !== area.slug ? (
+          {parent && canonicalAreaSlug(parent.slug) !== canonicalAreaSlug(area.slug) ? (
             <>
               <li aria-hidden="true">/</li>
               <li>
@@ -110,15 +112,15 @@ export function AreaDirectory({ area }: { area: Area }) {
       </nav>
 
       <h1 className="mt-6 max-w-4xl font-serif text-4xl leading-tight text-ink sm:text-5xl">
-        MCS Heat Pump Installers in {area.name}
+        Heat pump installers in {area.name}
       </h1>
       <FeaturedSpotPrompt town={area.name} />
-      <p className="mt-4 max-w-2xl text-lg leading-8 text-ink-soft">{description}</p>
+      <p className="mt-4 max-w-3xl text-lg leading-8 text-ink-soft">{intro}</p>
       <p className="mt-3 text-sm font-semibold text-ink">
         {local.length === 1 ? "1 installer" : `${local.length} installers`} listed for {area.name}
         {local.some((installer) => installer.featured) ? " · Featured listings are pinned first" : ""}
       </p>
-      {parent && parent.slug !== area.slug ? (
+      {parent && canonicalAreaSlug(parent.slug) !== canonicalAreaSlug(area.slug) ? (
         <p className="mt-3">
           <Link href={areaHref(parent.slug)} className="text-sm font-semibold text-moss-deep hover:underline">
             View all MCS installers in {parent.name} →
@@ -134,7 +136,7 @@ export function AreaDirectory({ area }: { area: Area }) {
           href={grantCheckerHref(area.name)}
           className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-moss-soft px-4 py-3 text-sm font-semibold text-moss-deep hover:border-moss"
         >
-          Check if your {area.name} property qualifies for the £7,500 grant →
+          Check grant eligibility for {article(area.name)} {area.name} home →
         </Link>
         <Link
           href={calculatorHref(area.name)}
@@ -188,7 +190,7 @@ export function AreaDirectory({ area }: { area: Area }) {
         <section className="mt-10">
           <h2 className="font-serif text-2xl text-ink">Towns in {group.region.name}</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {group.towns.map((town) => (
+            {group.towns.filter((town) => !(town.slug in AREA_ALIASES)).map((town) => (
               <li key={town.slug}>
                 <Link
                   href={areaHref(town.slug)}
@@ -221,8 +223,8 @@ export function AreaDirectory({ area }: { area: Area }) {
         <section className="mt-10 rounded-3xl bg-moss-deep px-5 py-8 text-white sm:px-8">
           <h2 className="font-serif text-3xl">Get free quotes from MCS installers in {area.name}</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-white/80">
-            Send the county and the local grant with your details. We receive the request and can reply
-            about MCS installers who cover {area.name}.
+            Send the local details with your enquiry. MCS Heat Pump Finder will pass it to the
+            installers you selected covering {area.name}.
           </p>
           <div className="mt-5">
             <QuoteButton
@@ -237,7 +239,7 @@ export function AreaDirectory({ area }: { area: Area }) {
       ) : null}
 
       <div className="mt-10">
-        <HomeownerGuide place={area.name} />
+        <HomeownerGuide place={area.name} nation={nation} />
       </div>
 
       {nearby.length > 0 ? (
@@ -249,7 +251,7 @@ export function AreaDirectory({ area }: { area: Area }) {
             Neighbouring towns and counties in the same region with installers listed.
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {nearby.map((place) => (
+            {nearby.filter((place) => !(place.slug in AREA_ALIASES)).map((place) => (
               <li key={place.slug}>
                 <Link
                   href={areaHref(place.slug)}
@@ -267,6 +269,10 @@ export function AreaDirectory({ area }: { area: Area }) {
   );
 }
 
+function article(name: string): string {
+  return /^[aeiou]/i.test(name) ? "an" : "a";
+}
+
 function quotePrefill(
   area: Area,
   nation: "england" | "wales" | "scotland" | undefined,
@@ -282,44 +288,3 @@ function quotePrefill(
   };
 }
 
-function countyFaqs(
-  region: Area,
-  installers: Installer[],
-  nation: "england" | "wales" | "scotland" | undefined,
-): { question: string; answer: string }[] {
-  const resolvedNation = nation ?? "england";
-  const directory = getDirectory();
-  const group = directory.groups.find((item) => item.region.slug === region.slug);
-  const townNames = group?.towns.map((town) => town.name) ?? [];
-  const mcs = installers.filter((installer) => installer.mcsCertified).length;
-  return [
-    {
-      question: `How many heat pump installers cover ${region.name}?`,
-      answer: `${region.name} currently has ${installers.length === 1 ? "1 listed installer" : `${installers.length} listed installers`}${mcs > 0 ? `, of which ${mcs} are marked MCS certified` : ""}. Featured listings, when a company has paid for placement, stay at the top.`,
-    },
-    {
-      question: `Which towns in ${region.name} can I search?`,
-      answer:
-        townNames.length > 0
-          ? `Open a town page for ${formatList(townNames)}. Each page lists installers based there and firms that say they cover it.`
-          : `Installers list ${region.name} as their county. Open a company to see the towns named on that listing.`,
-    },
-    {
-      question: `What heat pump grant can I get in ${region.name}?`,
-      answer: countyGrantAnswer(region.name, resolvedNation),
-    },
-    {
-      question: `How much does an air source heat pump cost in ${region.name}?`,
-      answer: `A typical UK house is quoted at ${TYPICAL_GROSS_COST} before a grant and ${TYPICAL_NET_COST} after the £7,500 Boiler Upgrade Scheme grant in England and Wales. In ${region.name} the survey, radiator changes and a new cylinder decide where a quote sits in that range.`,
-    },
-    {
-      question: `Do I need new loft or cavity insulation before I apply in ${region.name}?`,
-      answer: countyInsulationAnswer(resolvedNation),
-    },
-  ];
-}
-
-function formatList(items: string[]): string {
-  if (items.length <= 1) return items[0] ?? "";
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-}

@@ -6,9 +6,10 @@ import { TYPICAL_GROSS_COST, TYPICAL_NET_COST } from "@/lib/grants";
 import { getDirectory, getSearchCatalog } from "@/lib/installers";
 
 export const metadata: Metadata = {
-  title: "Heat Pump Running Cost and Size Calculator",
+  title: "Heat Pump Cost Calculator UK",
   description:
     "Estimate the heat pump size, install cost after the £7,500 grant, and yearly running cost against gas, oil, LPG or electric heating on a standard or smart tariff.",
+  alternates: { canonical: "/calculator" },
 };
 
 export default function CalculatorPage() {

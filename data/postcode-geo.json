@@ -215,6 +215,15 @@
     "outcode": "CH3",
     "country": "England"
   },
+  "CH47AY": {
+    "postcode": "CH4 7AY",
+    "latitude": 53.186861,
+    "longitude": -2.877867,
+    "region": "North West",
+    "adminDistrict": "Cheshire West and Chester",
+    "outcode": "CH4",
+    "country": "England"
+  },
   "CV56ED": {
     "postcode": "CV5 6ED",
     "latitude": 52.398305,

@@ -3,7 +3,7 @@ import { AreaIndex } from "@/components/HomeSections";
 import { getDirectory } from "@/lib/installers";
 
 export const metadata: Metadata = {
-  title: { absolute: "MCS Heat Pump Installers by Area | £7,500 BUS Grant Approved" },
+  title: { absolute: "Heat Pump Installers by Area | MCS Heat Pump Finder" },
   description:
     "Browse verified MCS heat pump installers by region, county and town. Check £7,500 Boiler Upgrade Scheme eligibility and request free local quotes—no spam.",
   alternates: { canonical: "/areas" },
