@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
-import { AREA_INDEX_MINIMUM, areaHref, areaPageDescription, areaPageTitle } from "./area-paths";
+import {
+  AREA_INDEX_MINIMUM,
+  areaHref,
+  areaPageDescription,
+  areaPageTitle,
+  canonicalAreaSlug,
+} from "./area-paths";
 import { compareInstallers } from "./format";
 import { getDirectory, getInstallersForArea, getParentCounty } from "./installers";
 import { milesBetween } from "./nearby";
 import type { Area, Installer } from "./types";
 
 export {
+  AREA_ALIASES,
   AREA_INDEX_MINIMUM,
   areaHref,
   areaPageDescription,
   areaPageTitle,
   calculatorHref,
+  canonicalAreaSlug,
   grantCheckerHref,
 } from "./area-paths";
 
@@ -30,11 +38,12 @@ export function areaMetadata(area: Area): Metadata {
   const title = areaPageTitle(area.name);
   const description = areaPageDescription(area.name, area.count);
   const canonical = areaHref(area.slug);
+  const indexable = areaIsIndexable(area) && canonicalAreaSlug(area.slug) === area.slug;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical },
-    robots: { index: areaIsIndexable(area), follow: true },
+    robots: { index: indexable, follow: true },
     openGraph: {
       title,
       description,

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FooterEmail } from "@/components/FooterEmail";
-import { homeownerEmail, listingsEmail, siteName } from "@/lib/site";
+import { homeownerEmail, listingsEmail, mcsDisclaimer, siteName } from "@/lib/site";
 
 const emailClass =
   "inline-flex min-h-11 items-center underline decoration-white/30 underline-offset-4 hover:decoration-white";
@@ -20,6 +20,7 @@ export function Footer() {
             directory data. Confirm both with the installer, and on the MCS and GOV.UK
             registers, before you sign a contract.
           </p>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-white/80">{mcsDisclaimer}</p>
         </div>
         <div className="text-sm leading-6">
           <p className="font-semibold text-white">Homeowners</p>

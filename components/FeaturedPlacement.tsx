@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { InstallerBadge } from "@/components/InstallerBadge";
 import { slugify } from "@/lib/format";
-import { featuredAnnualCheckoutUrl, featuredCheckoutUrl, listingsEmail } from "@/lib/site";
+import { featuredAnnualCheckoutUrl, featuredCheckoutUrl, listingsEmail, mcsDisclaimer } from "@/lib/site";
 
 type ListingName = {
   slug: string;
@@ -186,6 +186,8 @@ export function FeaturedPlacement({ listings }: { listings: ListingName[] }) {
       <div className="mt-12">
         <InstallerBadge />
       </div>
+
+      <p className="mt-8 max-w-3xl text-sm leading-6 text-ink-soft">{mcsDisclaimer}</p>
     </div>
   );
 }

@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
-import { AREA_INDEX_MINIMUM, areaHref } from "@/lib/area-seo";
+import { AREA_ALIASES, AREA_INDEX_MINIMUM, areaHref } from "@/lib/area-seo";
 import { getDirectory } from "@/lib/installers";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 
+const lastModified = new Date("2026-12-29");
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const { installers, areas } = getDirectory();
-  const lastModified = new Date();
 
   const pages: MetadataRoute.Sitemap = [
     {
@@ -40,12 +41,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.4,
     },
-    {
-      url: `${siteUrl}/upgrade`,
-      lastModified,
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
   ];
 
   // Company profiles are served at /installer/[slug]. There is no /company/[slug] route.
@@ -60,6 +55,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   for (const area of areas) {
     if (area.count < AREA_INDEX_MINIMUM) continue;
+    if (area.slug in AREA_ALIASES) continue;
     pages.push({
       url: `${siteUrl}${areaHref(area.slug)}`,
       lastModified,

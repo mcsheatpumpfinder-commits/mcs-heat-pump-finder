@@ -1,4 +1,4 @@
-# UK Heat Pump Directory
+# MCS Heat Pump Finder
 
 Next.js directory of MCS air source heat pump installers. Every `.csv` file in `data/` is loaded automatically.
 

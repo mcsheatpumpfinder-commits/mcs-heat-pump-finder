@@ -70,12 +70,13 @@ export function DirectoryBrowser({
       <section className="hero-wash">
         <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-16 sm:pb-16">
           <h1 className="max-w-4xl font-serif text-3xl leading-[1.15] text-ink sm:text-4xl lg:text-5xl">
-            Compare Verified Heat Pump Installers & Heating Specialists — Without the Cold Calls
+            Heat pump installers near me: compare MCS-certified firms across the UK
           </h1>
           <div className="mt-5 h-1 w-16 rounded-full bg-copper" />
           <p className="mt-5 max-w-2xl text-base leading-7 text-ink-soft sm:text-lg sm:leading-8">
-            Browse independent, MCS-certified engineers in your area, check your £7,500 government grant
-            eligibility, and request quotes directly. Your details are never sold to call centres.
+            Search by postcode, town or company to find MCS-certified heat pump installers near you.
+            Check whether a home in England, Wales or Scotland may qualify for grant support, then ask
+            MCS Heat Pump Finder to pass your enquiry to the installers you choose.
           </p>
 
           <form

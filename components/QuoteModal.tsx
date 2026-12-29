@@ -21,7 +21,7 @@ const propertyOptions = [
 ];
 
 const trustLine =
-  "Zero Call-Centre Spam: Your enquiry goes only to the installer(s) you selected—never sold to third-party brokers.";
+  "We'll pass your enquiry to the installers you selected. It is never sold to third-party brokers.";
 
 export function QuoteModal({
   prefill,
@@ -81,8 +81,8 @@ export function QuoteModal({
         <div className="space-y-3 rounded-2xl bg-moss-soft px-4 py-5">
           <p className="font-serif text-2xl text-moss-deep">Your quote request has been sent.</p>
           <p className="text-sm leading-6 text-ink">
-            Thanks. The request for {company ? `${company} in ${place}` : place} is in our inbox,
-            and we can reply to the email address you entered.
+            Thanks. We&apos;ll pass your enquiry for {company ? `${company} in ${place}` : place} to the
+            installers you selected, and we can reply to the email address you entered.
           </p>
         </div>
       ) : (
@@ -165,8 +165,8 @@ export function QuoteModal({
         >
           <p className="text-sm leading-6 text-ink-soft">
             {company
-              ? `Tell us about the property. This sends your details to our inbox for ${company}${prefill.town ? ` in ${prefill.town}` : ""}.`
-              : `Tell us about the property. This sends your details to our inbox so we can help you get quotes from MCS installers covering ${place}.`}
+              ? `Tell us about the property. We'll pass your enquiry to ${company}${prefill.town ? ` in ${prefill.town}` : ""} and any other installers you selected.`
+              : `Tell us about the property. We'll pass your enquiry to the installers you selected covering ${place}.`}
           </p>
           {installers.length > 0 ? (
             <fieldset>

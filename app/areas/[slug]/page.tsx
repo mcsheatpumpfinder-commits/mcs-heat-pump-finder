@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AreaDirectory } from "@/components/AreaDirectory";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { areaMetadata } from "@/lib/area-seo";
+import { AREA_ALIASES, areaMetadata } from "@/lib/area-seo";
 import { getArea, getDirectory } from "@/lib/installers";
 
 export const dynamicParams = false;
@@ -11,7 +11,7 @@ export const dynamicParams = false;
 export async function generateStaticParams() {
   const { areas } = getDirectory();
   if (areas.length === 0) return [{ slug: "directory" }];
-  return areas.map((area) => ({ slug: area.slug }));
+  return areas.filter((area) => !(area.slug in AREA_ALIASES)).map((area) => ({ slug: area.slug }));
 }
 
 export async function generateMetadata({

@@ -1,4 +1,11 @@
-export function HomeownerGuide({ place }: { place: string }) {
+export function HomeownerGuide({
+  place,
+  nation,
+}: {
+  place: string;
+  nation?: "england" | "wales" | "scotland";
+}) {
+  const scotland = nation === "scotland";
   return (
     <section id="homeowner-guide" className="scroll-mt-20 rounded-3xl bg-moss-deep px-5 py-8 text-white sm:px-8 sm:py-10">
       <p className="text-sm font-semibold tracking-[0.14em] text-gold-soft uppercase">
@@ -21,30 +28,53 @@ export function HomeownerGuide({ place }: { place: string }) {
             figure that matters.
           </p>
         </GuideBlock>
-        <GuideBlock title="How the £7,500 BUS grant works">
-          <p>
-            The Boiler Upgrade Scheme is a government grant for properties in England and Wales. For an
-            air-to-water heat pump, the usual air source system, the grant is{" "}
-            <strong className="font-semibold text-white">£7,500 off the installation</strong>. You do
-            not apply yourself and you do not pay it back. An Ofgem-registered installer applies, and
-            the grant is deducted from your quote.
-          </p>
-          <p>
-            The property is normally replacing fossil-fuel or direct electric heating, and the system
-            has to meet the scheme standards. Until 31 March 2027, an eligible off-gas-grid home
-            replacing oil or LPG can get £9,000 instead. Hybrid boiler and heat pump packages are not
-            covered. Scotland and Northern Ireland have their own schemes.
-          </p>
-          <p>
-            <a
-              href="https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get"
-              className="font-semibold text-gold-soft underline decoration-gold-soft/40 underline-offset-4"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Check the current grant on GOV.UK
-            </a>
-          </p>
+        <GuideBlock title={scotland ? "How Home Energy Scotland funding works" : "How the £7,500 BUS grant works"}>
+          {scotland ? (
+            <p>
+              {place} is in Scotland, so the England and Wales Boiler Upgrade Scheme does not apply.
+              Home Energy Scotland offers a grant of up to{" "}
+              <strong className="font-semibold text-white">£7,500</strong>, or £9,000 for an eligible
+              rural home, plus an optional interest-free loan. Apply before funded work starts.
+            </p>
+          ) : (
+            <>
+              <p>
+                The Boiler Upgrade Scheme is a government grant for properties in England and Wales. For an
+                air-to-water heat pump, the usual air source system, the grant is{" "}
+                <strong className="font-semibold text-white">£7,500 off the installation</strong>. You do
+                not apply yourself and you do not pay it back. An Ofgem-registered installer applies, and
+                the grant is deducted from your quote.
+              </p>
+              <p>
+                The property is normally replacing fossil-fuel or direct electric heating, and the system
+                has to meet the scheme standards. Until 31 March 2027, an eligible off-gas-grid home
+                replacing oil or LPG can get £9,000 instead. Hybrid boiler and heat pump packages are not
+                covered. Scotland and Northern Ireland have their own schemes.
+              </p>
+              <p>
+                <a
+                  href="https://www.gov.uk/apply-boiler-upgrade-scheme/what-you-can-get"
+                  className="font-semibold text-gold-soft underline decoration-gold-soft/40 underline-offset-4"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Check the current grant on GOV.UK
+                </a>
+              </p>
+            </>
+          )}
+          {scotland ? (
+            <p>
+              <a
+                href="https://www.homeenergyscotland.org/"
+                className="font-semibold text-gold-soft underline decoration-gold-soft/40 underline-offset-4"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Check Home Energy Scotland funding
+              </a>
+            </p>
+          ) : null}
         </GuideBlock>
         <GuideBlock title="Why MCS certification is required">
           <p>

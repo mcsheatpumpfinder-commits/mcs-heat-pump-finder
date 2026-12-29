@@ -23,7 +23,7 @@ const body = Source_Sans_3({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Find Verified MCS Heat Pump Installers in the UK",
+    default: "Heat Pump Installers Near Me | MCS Heat Pump Finder",
     template: `%s | ${siteName}`,
   },
   description: siteDescription,
